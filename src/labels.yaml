@@ -1,0 +1,71 @@
+profile:
+  1:
+    name: Soft-Elastic
+    color: "#B8860B"
+  2:
+    name: Soft-Fluidic
+    color: "#4682B4"
+  3:
+    name: Stiff-Elastic
+    color: "#B22222"
+  4:
+    name: Stiff-Fluidic
+    color: "#2E8B57"
+
+segmentation:
+  3:
+    name: CET
+    color: "#C05299"
+  2:
+    name: edema
+    color: "#5E60CE"
+  1:
+    name: necrosis
+    color: "#5E3A9E"
+
+vessel_type:
+  1:
+    name: Art
+    color: "#4E79A7"
+  2:
+    name: Art+
+    color: "#76B7B2"
+  3:
+    name: AV
+    color: "#59A14F"
+  4:
+    name: Ven+
+    color: "#F28E2B"
+  5:
+    name: Ven
+    color: "#E15759"
+
+hts:
+  1:
+    name: HAT
+    color: "#1B9E77"
+  2:
+    name: LAT
+    color: "#D95F02"
+  3:
+    name: IPE
+    color: "#7570B3"
+  4:
+    name: VPE
+    color: "#E7298A"
+
+net:
+  1:
+    name: NET
+    color: "#8C6AD9"
+  2:
+    name: Edema
+    color: "#2F9EAA"
+
+healthy_mask:
+  1:
+    name: Grey matter
+    color: "#4D4D4D"
+  2:
+    name: White matter
+    color: "#D3D3D3"

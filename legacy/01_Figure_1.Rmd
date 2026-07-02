@@ -1,0 +1,361 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+```{r}
+library(tidyverse)
+library(lme4)
+library(performance)
+library(ConsensusClusterPlus)
+library(ComplexHeatmap)
+library(NbClust)
+library(cowplot)
+library(emmeans)
+library(patchwork)
+library(broom)
+library(gt)
+source("utils.R")
+```
+
+```{r}
+extract_emmeans_df <- function(model, baseline, property_name) {
+  emm <- emmeans(model, specs = ~ cluster_name)
+  emm_df <- as.data.frame(emm)
+  emm_df$p.value <- test(emm, null = baseline)$p.value
+  emm_df$property <- property_name
+  emm_df
+}
+
+build_scatter_with_marginals <- function(
+    data, x_col, y_col, group_col, baseline, x_label, y_label
+) {
+  x_sym <- rlang::sym(x_col)
+  y_sym <- rlang::sym(y_col)
+  group_sym <- rlang::sym(group_col)
+
+  p_top <- data %>%
+    ggplot(aes(x = !!group_sym, y = !!x_sym)) +
+    geom_hline(yintercept = baseline, linetype = "dashed", color = "black") +
+    geom_boxplot(aes(fill = !!group_sym, color = !!group_sym), alpha = 0.6, size = .5) +
+    scale_fill_manual(values = palette_mre_profile) +
+    scale_color_manual(values = palette_mre_profile) +
+    theme_void() +
+    theme(legend.position = "none", panel.border = element_rect(color = "black", fill = NA, linewidth = 1)) +
+    coord_flip()
+
+  p_main <- data %>%
+    ggplot(aes(x = !!x_sym, y = !!y_sym)) +
+    geom_hline(yintercept = baseline, linetype = "dashed", color = "black") +
+    geom_vline(xintercept = baseline, linetype = "dashed", color = "black") +
+    geom_point(aes(fill = !!group_sym, color = !!group_sym), size = 1, alpha = 0.6) +
+    stat_ellipse(aes(color = !!group_sym), level = 0.68, linewidth = 0.5, geom = "path") +
+    scale_fill_manual(values = palette_mre_profile) +
+    scale_color_manual(values = palette_mre_profile) +
+    theme_paper(12) +
+    theme(legend.position = "none") +
+    labs(x = x_label, y = y_label)
+
+  p_right <- data %>%
+    ggplot(aes(x = !!group_sym, y = !!y_sym)) +
+    geom_hline(yintercept = baseline, linetype = "dashed", color = "black") +
+    geom_boxplot(aes(fill = !!group_sym, color = !!group_sym), alpha = 0.6, size = .5) +
+    scale_fill_manual(values = palette_mre_profile) +
+    scale_color_manual(values = palette_mre_profile) +
+    theme_void() +
+    theme(legend.position = "none", panel.border = element_rect(color = "black", fill = NA, linewidth = 1)) +
+    ylab("") +
+    xlab("")
+
+  p_top + plot_spacer() + p_main + p_right +
+    plot_layout(widths = c(4, 1), heights = c(1, 4), guides = "collect")
+}
+```
+
+
+# Read data
+
+```{r}
+mre <- read.csv("Figure_1/data/MRE_measurements_MRE_space.csv")
+mre$Sample  <- paste0(mre$Patient.code, "-", mre$ROI)
+mre <- mre %>% drop_na()
+
+patient_anno <- read.csv("Figure_1/data/patient_annotation.csv")
+patient_anno$PatientCode <- gsub("\\.", "-", patient_anno$PatientCode)
+
+mre <- mre %>% left_join(patient_anno, by = c("Patient.code" = "PatientCode"))
+
+#mre$Stiffness <- log(mre$Stiffness+1)
+#mre$Viscosity <- log(mre$Viscosity+1)
+```
+
+# Fit mixed models
+
+```{r}
+fitGabs <- lmer(Stiffness ~ 1 + (1|Patient.code), data = mre)
+fitY <- lmer(Viscosity ~ 1 + (1|Patient.code), data = mre)
+
+mre <- mre %>%
+  mutate(
+    Gabs_resid = resid(fitGabs),
+    Y_resid = resid(fitY)
+  )
+
+resid <- mre[,c("Y_resid", "Gabs_resid")]
+resid_scaled <- scale(resid)
+resid_scaled_df <- as.data.frame(resid_scaled)
+```
+
+```{r}
+print(icc(fitGabs))
+```
+```{r}
+print(icc(fitY))
+```
+
+```{r}
+write.csv(mre, "Figure_1/results/MRE_measurements_with_residuals.csv", row.names = FALSE)
+```
+
+# Clustering
+
+```{r}
+results <- ConsensusClusterPlus(t(resid_scaled),
+    maxK=10,
+    reps=1000,
+    clusterAlg = "km",
+    distance="euclidean",
+    title="Figure_1/figures/mre_consensus_cluster",
+    seed=42,
+    plot="pdf")
+
+clustering <- results[[3]][["consensusClass"]]
+Heatmap(resid_scaled, row_split = clustering)
+```
+
+# Validation
+
+```{r}
+res <- NbClust(resid_scaled, method="kmeans", max.nc=5, index="all")
+res$Best.nc
+
+df_long <- as.data.frame(res$All.index) %>%
+  mutate(Clusters = as.numeric(rownames(.))) %>%
+  pivot_longer(
+    cols      = -Clusters,
+    names_to  = "Index",
+    values_to = "Value"
+  )
+
+best_df <- as.data.frame(t(res$Best.nc)) %>%
+  mutate(Index = rownames(.)) %>%
+  rename(
+    Best_clusters = Number_clusters,
+    Best_value    = Value_Index
+  ) %>%
+  select(Index, Best_clusters, Best_value)
+
+df2 <- df_long %>%
+  left_join(best_df, by = "Index")
+
+df2 <- df2 %>% drop_na() %>% filter(Best_clusters!=0)
+best_df <- best_df[best_df$Index%in%df2$Index,]
+
+p <- ggplot(df2, aes(x = Clusters, y = Value)) +
+  geom_line() +
+  geom_point() +
+  facet_wrap(~ Index, scales = "free_y", ncol = 4) +
+  # red point at best value
+  geom_point(
+    data = df2 %>% filter(Clusters == Best_clusters),
+    aes(x = Clusters, y = Value),
+    color = "red", size = 2
+  ) +
+  # red dashed vertical line at best k
+  geom_vline(
+    data = best_df,
+    aes(xintercept = Best_clusters),
+    linetype = "dashed", color = "red"
+  ) +
+  scale_x_continuous(breaks = df2$Clusters) +
+  scale_y_continuous(n.breaks = 4) +
+  labs(
+    x = "Number of Clusters",
+    y = "Index Value"
+  ) +
+  theme_paper(12) +
+  theme(
+    strip.background = element_rect(fill = "white"),
+    strip.text       = element_text(size = 8),
+    legend.position  = "none"
+  )
+
+p
+```
+
+```{r}
+ggsave("Figure_1/figures/MRE_cluster_NbClust.pdf", width = 5, height = 5)
+```
+
+```{r}
+mre$cluster_n <- clustering
+mre$cluster_name <- factor(mre$cluster_n, levels = c(1, 2, 3), labels = c("Soft-Elastic", "Stiff-Elastic", "Soft-Fluidic"))
+write.csv(mre, "Figure_1/results/MRE_clusters.csv", row.names = TRUE)
+```
+
+```{r}
+table(mre$cluster_name)
+```
+
+# Plot: Means
+
+```{r}
+resid_scaled_df$cluster <- factor(mre$cluster_name)
+
+lm_stiff <- lmer(Stiffness ~ 0 + cluster_name + (1 | Patient.code), data = mre)
+lm_visc <- lmer(Viscosity ~ 0 + cluster_name + (1 | Patient.code), data = mre)
+
+baseline <- 1
+plot_df <- bind_rows(
+  extract_emmeans_df(lm_stiff, baseline, "Stiffness"),
+  extract_emmeans_df(lm_visc, baseline, "Viscosity")
+) %>%
+  mutate(
+    p_label = case_when(
+      p.value < 0.001 ~ "***",
+      p.value < 0.01 ~ "**",
+      p.value < 0.05 ~ "*",
+      TRUE ~ "ns"
+    )
+  )
+
+plot_df$property <- factor(plot_df$property, levels = c("Stiffness", "Viscosity"), labels = c("Stiffness", "Fluidity"))
+p <- ggplot(plot_df, aes(x = property, y = emmean, color = cluster_name, fill = cluster_name)) +
+  geom_hline(yintercept = baseline, linetype = "dashed", color = "black") +
+  geom_bar(stat = "identity", width = 0.7, alpha = 0.6) +
+  geom_errorbar(aes(ymin = emmean - SE, ymax = emmean + SE), width = 0.2) +
+  geom_text(aes(label = p_label, y = emmean + SE + 0.2), vjust = 0, size = 5) +
+  facet_wrap(~cluster_name) +
+  labs(x = NULL, y = "Estimated Mean", color = "Cluster") +
+  theme_paper(12) +
+  ylim(0, 2) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_rect(fill = "transparent", color = NA),
+    strip.text = element_text(face = "bold")
+  ) +
+  scale_color_manual(values = palette_mre_profile) +
+  scale_fill_manual(values = palette_mre_profile)
+# ...existing code...
+
+p
+```
+
+```{r}
+ggsave("Figure_1/figures/MRE_cluster_emmeans_barplot.pdf", width = 3, height = 2.5)
+```
+
+
+# Plot: Scatterplot
+
+## Residuals
+
+```{r}
+final_plot_1 <- build_scatter_with_marginals(
+  data = resid_scaled_df,
+  x_col = "Y_resid",
+  y_col = "Gabs_resid",
+  group_col = "cluster",
+  baseline = 0,
+  x_label = "Residual fluidity",
+  y_label = "Residual stiffness"
+)
+
+final_plot_1
+```
+```{r}
+ggsave("Figure_1/figures/MRE_resid_scatter.pdf", plot = final_plot_1, width = 3, height = 3)
+```
+
+## Norm. Values
+
+```{r}
+final_plot_1 <- build_scatter_with_marginals(
+  data = mre,
+  x_col = "Viscosity",
+  y_col = "Stiffness",
+  group_col = "cluster_name",
+  baseline = 1,
+  x_label = "Fluidity",
+  y_label = "Stiffness"
+)
+
+final_plot_1
+```
+
+```{r}
+ggsave("Figure_1/figures/MRE_norm_scatter.pdf", plot = final_plot_1, width = 3, height = 3)
+```
+
+# Comparing to null
+
+```{r}
+mre$cluster_name <- factor(mre$cluster_name, levels = c("Soft-Elastic", "Soft-Fluidic", "Stiff-Elastic"))
+
+long_dat <- mre %>%
+  pivot_longer(cols = c(Viscosity, Stiffness),
+               names_to  = "Measure",
+               values_to = "Value") %>% 
+  mutate(Measure  = factor(Measure),
+         Patient.code  = factor(Patient.code))
+
+full_mod <- lmer(Value ~ Measure * cluster_name +
+                   (1 | Patient.code),
+                 data = long_dat,
+                 REML = FALSE)
+
+null_mod <- lmer(Value ~ Measure + (1 | Patient.code),
+                 data = long_dat,
+                 REML = FALSE)
+
+anova(null_mod, full_mod)
+```
+```{r}
+anova_results <- anova(null_mod, full_mod)
+
+model_comparison <- data.frame(
+  Model = c("Null Model", "Full Model"),
+  Formula = c("Value ~ Measure + (1|Patient.code)", 
+              "Value ~ Measure * cluster_name + (1|Patient.code)"),
+  npar = anova_results$npar,
+  AIC = anova_results$AIC,
+  BIC = anova_results$BIC,
+  logLik = anova_results$logLik,
+  Chisq = c(NA, anova_results$Chisq[2]),
+  p_value = c(NA, anova_results$`Pr(>Chisq)`[2])
+)
+
+p <- model_comparison %>%
+  mutate(
+    p_value = ifelse(is.na(p_value), "", 
+                     ifelse(p_value < 0.001, "< 0.001", 
+                            round(p_value, 4))),
+    across(c(AIC, BIC, logLik), ~round(.x, 2)),
+    Chisq = ifelse(is.na(Chisq), "", round(Chisq, 2))
+  ) %>%
+  gt() %>%
+  tab_header(title = "Mixed-Effects Model Comparison") %>%
+  cols_label(
+    npar = "Parameters",
+    logLik = "Log-Likelihood",
+    Chisq = "Chi-square",
+    p_value = "p-value"
+  )
+
+p
+```
+
+```{r}
+gtsave(p, "Figure_1/figures/model_comparison.pdf")
+```

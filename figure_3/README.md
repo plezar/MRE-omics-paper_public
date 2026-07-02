@@ -1,0 +1,50 @@
+# Figure 3
+
+Figure 3 scripts are run from the repository root and use public repository paths.
+
+## Standard Figure 3 Workflow
+
+- `01_deseq2.R` writes DESeq2 outputs to `outputs/results/figure_3` and `outputs/figures/figure_3`.
+- `02_enrichment_analysis.sh` runs enrichment analysis from Figure 3 DESeq2 tables.
+- `03_enrichment_barplot.R`, `04_volcano_plot.r`, and `06_ssgsea.r` generate Figure 3 plots from public inputs and intermediate outputs.
+
+## GBM CARE HPC Workflow
+
+`gbm_care/` contains cluster-oriented scripts for the GBM CARE single-cell and BayesPrism analyses used in Figure 3. These scripts are included for transparency but are not part of the standard local reproducible workflow.
+
+Large GBM CARE single-cell inputs are expected under:
+
+```text
+data/raw/external/gbm_care_reference/
+```
+
+Expected large input files include:
+
+- `meta_data_qc.RDS`
+- `celltype_meta_data_2025_01_08.RDS`
+- `*_umi_counts.RDS`
+
+These files may be absent from the public repository because they are too large. Cached HPC-derived intermediates are kept under:
+
+```text
+data/intermediate/figure_3/gbm_care/
+```
+
+These cached files let the downstream GBM CARE scripts rerun without repeating the HPC workflow:
+
+- `BayesPrism_res_GBM-CARE_reannotated.rds`
+- `bayesprism_malignant_gbmcare/dds_malignant_gbmcare_wt.rds`
+
+GBM CARE result tables are written to:
+
+```text
+outputs/results/figure_3/gbm_care/
+```
+
+GBM CARE figures are written to:
+
+```text
+outputs/figures/figure_3/gbm_care/
+```
+
+The BayesPrism job script is `gbm_care/hpc/02_run_bayesprism.sh`; submit it from the repository root on the HPC system.

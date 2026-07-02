@@ -1,0 +1,11 @@
+Warning messages:
+1: replacing previous import ‘gplots::lowess’ by ‘stats::lowess’ when loading ‘BayesPrism’ 
+2: replacing previous import ‘BiocParallel::register’ by ‘NMF::register’ when loading ‘BayesPrism’ 
+Running BayesPrism for GBM-CARE
+Gene symbols detected. Recommend to use EMSEMBLE IDs for more unique mapping.
+Gene symbols detected. Recommend to use EMSEMBLE IDs for more unique mapping.
+number of genes retained in each category: 
+
+protein_coding 
+         17558 
+/opt/sge/crc/spool/d32cepyc200/job_scripts/349330: line 9: 1087583 Killed                  Rscript 00_bayesprism.R

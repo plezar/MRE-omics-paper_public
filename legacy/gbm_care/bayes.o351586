@@ -1,0 +1,74 @@
+Warning messages:
+1: replacing previous import ‘gplots::lowess’ by ‘stats::lowess’ when loading ‘BayesPrism’ 
+2: replacing previous import ‘BiocParallel::register’ by ‘NMF::register’ when loading ‘BayesPrism’ 
+Running BayesPrism for GBM-CARE
+Gene symbols detected. Recommend to use EMSEMBLE IDs for more unique mapping.
+Gene symbols detected. Recommend to use EMSEMBLE IDs for more unique mapping.
+number of genes retained in each category: 
+
+protein_coding 
+         17558 
+number of markers selected for each cell type: 
+Malignant :  1 
+TAM :  46 
+Lymphocyte :  23 
+Pericyte :  13 
+Excitatory neuron :  13 
+Inhibitory neuron :  7 
+OPC :  14 
+Astrocyte :  22 
+Oligodendrocyte :  111 
+Other :  0 
+Endothel :  26 
+'select()' returned 1:1 mapping between keys and columns
+number of cells in each cell state 
+cell.state.labels
+         Pericyte         Astrocyte Inhibitory neuron          Endothel 
+              816              2208              2247              2258 
+       Lymphocyte             Other Excitatory neuron               OPC 
+             2787              5102              5236              5658 
+  Oligodendrocyte               TAM         Malignant 
+            13481             33089            133793 
+Number of outlier genes filtered from mixture = 2 
+Aligning reference and mixture... 
+Normalizing reference... 
+Run Gibbs sampling... 
+Current time:  2026-03-04 21:52:57.432639 
+Estimated time to complete:  6mins 
+Estimated finishing time:  2026-03-04 21:58:37.672639 
+Start run... 
+R Version:  R version 4.4.3 (2025-02-28) 
+
+snowfall 1.84-6.3 initialized (using snow 0.4-4): parallel execution on 63 CPUs.
+
+
+Stopping cluster
+
+Update the reference matrix ... 
+snowfall 1.84-6.3 initialized (using snow 0.4-4): parallel execution on 63 CPUs.
+
+
+Stopping cluster
+
+Run Gibbs sampling using updated reference ... 
+Current time:  2026-03-04 21:54:50.944578 
+Estimated time to complete:  3mins 
+Estimated finishing time:  2026-03-04 21:56:52.904578 
+Start run... 
+snowfall 1.84-6.3 initialized (using snow 0.4-4): parallel execution on 63 CPUs.
+
+
+Stopping cluster
+
+Saved BayesPrism result to: Figure_3/data/BayesPrism_res_GBM-CARE.rds
+Warning messages:
+1: In asMethod(object) :
+  sparse->dense coercion: allocating vector of size 47.5 GiB
+2: In filterByExpr.DGEList(dge) :
+  All samples appear to belong to the same group.
+3: In searchCommandline(parallel, cpus = cpus, type = type, socketHosts = socketHosts,  :
+  Unknown option on commandline: --file
+4: In searchCommandline(parallel, cpus = cpus, type = type, socketHosts = socketHosts,  :
+  Unknown option on commandline: --file
+5: In searchCommandline(parallel, cpus = cpus, type = type, socketHosts = socketHosts,  :
+  Unknown option on commandline: --file
