@@ -5,4 +5,5 @@ Rplots.pdf
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
+*.o[0-9]*
 
