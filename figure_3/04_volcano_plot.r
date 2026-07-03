@@ -217,8 +217,8 @@ for (i in seq_along(deseq_files)) {
     ggrepel_force = 100,
     ggrepel_max_overlaps = 1,
     col_vec = setNames(c(cols$down, "grey85", cols$up), c(-1, 0, 1)),
-    #rect_col_vec = setNames(c(cols$down_rect, cols$up_rect), c(-1, 1)),
-    rect_col_vec = setNames(c("white", "white"), c(-1, 1)),
+    rect_col_vec = setNames(c(cols$down_rect, cols$up_rect), c(-1, 1)),
+    #rect_col_vec = setNames(c("white", "white"), c(-1, 1)),
     padj_threshold = 0.05
   )
 

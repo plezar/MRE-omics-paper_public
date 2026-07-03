@@ -104,7 +104,7 @@ volcano_plot <- function(results_df,
       ymin = -log10(padj_threshold),
       ymax = Inf,
       fill = rect_col_vec[[as.character(1)]],
-      alpha = 0.50,
+      alpha = 0.25,
       colour = NA
     ) +
     ggplot2::annotate(
@@ -114,7 +114,7 @@ volcano_plot <- function(results_df,
       ymin = -log10(padj_threshold),
       ymax = Inf,
       fill = rect_col_vec[[as.character(-1)]],
-      alpha = 0.50,
+      alpha = 0.25,
       colour = NA
     ) +
     ggplot2::geom_point(size = 0.0001)
