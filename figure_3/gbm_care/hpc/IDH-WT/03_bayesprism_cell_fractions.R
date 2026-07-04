@@ -78,43 +78,13 @@ results <- analyze_3_cluster_comparisons_barplot(
   verbose = TRUE
 )
 
-output_dir <- "outputs/figures/figure_3/gbm_care/deconv"
+output_dir <- "outputs/figures/figure_3/gbm_care/IDH-WT/deconv"
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 ggsave(
   plot = results$plot,
   path = output_dir,
   filename = "bayesprism_gbmcare_mem_barplot_reannotated.pdf",
-  width = 12.5,
-  height = 5,
-  dpi = 700
-)
-
-
-
-# remove rare cell types
-#cell_type_blacklist <- c("Cycling", "Other Stromal", "SMC", "Other_Immune")
-#fractions_res_long <- fractions_res_long %>% filter(!name %in% cell_type_blacklist)
-cell_type_blacklist <- c("exN", "inN")
-d_sub  <- d %>% filter(!name %in% cell_type_blacklist)
-d_sub$name <- factor(d_sub$name)
-
-results <- analyze_3_cluster_comparisons_barplot(
-  data = d_sub,
-  cluster_colors = palette_mre_profile,
-  cluster_levels = c("Soft-Elastic", "Soft-Fluidic", "Stiff-Elastic"),
-  plot_ncol = 2,
-  adjust_method = "tukey",
-  show_ns = FALSE,
-  y_scale = "free_y",
-  verbose = TRUE
-)
-
-output_dir <- "outputs/figures/figure_3/gbm_care/deconv"
-ggsave(
-  plot = results$plot,
-  path = output_dir,
-  filename = "bayesprism_gbmcare_mem_barplot_reannotated_blacklisted.pdf",
-  width = 12.5,
+  width = 14.5,
   height = 5,
   dpi = 700
 )

@@ -11,10 +11,10 @@ source("src/plotting.R")
 source("src/MEM_cluster_comparisons.R")
 
 # Paths and constants ---------------------------------------
-dds_path <- "data/intermediate/figure_3/gbm_care/bayesprism_malignant_gbmcare/dds_malignant_gbmcare_wt.rds"
+dds_path <- "data/intermediate/figure_3/gbm_care/IDH-WT/dds_malignant_gbmcare_wt.rds"
 signature_path <- "data/raw/transcriptomics/gene_sets/Nomura_2025_signatures.csv"
-results_dir <- "outputs/results/figure_3/gbm_care/bayesprism_malignant_gbmcare_ssgsea_nomura"
-figure_dir <- "outputs/figures/figure_3/gbm_care/bayesprism_malignant_gbmcare_ssgsea_nomura"
+results_dir <- "outputs/results/figure_3/gbm_care/IDH-WT/bayesprism_malignant_gbmcare_ssgsea_nomura"
+figure_dir <- "outputs/figures/figure_3/gbm_care/IDH-WT/bayesprism_malignant_gbmcare_ssgsea_nomura"
 
 dir.create(results_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(figure_dir, recursive = TRUE, showWarnings = FALSE)

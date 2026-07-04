@@ -116,7 +116,7 @@ write_res <- function(df, out_dir, filename) {
 }
 
 # Paths --------------------------------------------------------------
-out_dir <- "outputs/results/figure_3/gbm_care/bayesprism_malignant_gbmcare"
+out_dir <- "outputs/results/figure_3/gbm_care/IDH-WT/bayesprism_malignant_gbmcare"
 cache_dir <- "data/intermediate/figure_3/gbm_care/IDH-WT"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)

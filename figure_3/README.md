@@ -38,7 +38,7 @@ data/intermediate/figure_3/gbm_care/IDH-Mut/
 These cached files let the downstream GBM CARE scripts rerun without repeating the HPC workflow:
 
 - `BayesPrism_res_GBM-CARE_reannotated.rds`
-- `bayesprism_malignant_gbmcare/dds_malignant_gbmcare_wt.rds`
+- `dds_malignant_gbmcare_wt.rds`
 
 GBM CARE result tables are written to:
 

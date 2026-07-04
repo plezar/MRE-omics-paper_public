@@ -168,6 +168,19 @@ main <- function() {
   output_path <- file.path(output_dir, "BayesPrism_res_GBM-CARE_reannotated.rds")
   saveRDS(bp_res, output_path)
   message("Saved BayesPrism result to: ", output_path)
+
+  bp_res <- run_bayesprism(
+    reference_counts = reference_counts,
+    mixture = bulk$mixture,
+    cell_type_labels = meta_data$CellType,
+    cell_state_labels = meta_data$CellType,
+    n_cores = 9
+  )
+
+  dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
+  output_path <- file.path(output_dir, "BayesPrism_res_GBM-CARE.rds")
+  saveRDS(bp_res, output_path)
+  message("Saved BayesPrism result to: ", output_path)
 }
 
 main()

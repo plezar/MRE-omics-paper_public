@@ -38,7 +38,10 @@ stopifnot(rownames(anno_rna_dta) == rownames(fractions_res))
 fractions_res <- fractions_res[!is.na(anno_rna_dta$cluster_name),]
 anno_rna_dta <- anno_rna_dta[!is.na(anno_rna_dta$cluster_name),]
 
-anno_rna_dta$cluster_name <- factor(anno_rna_dta$cluster_name, levels = c("Soft-Elastic", "Soft-Fluidic", "Stiff-Elastic"))
+fractions_res <- fractions_res[anno_rna_dta$cluster_name != "Soft-Fluidic",]
+anno_rna_dta <- anno_rna_dta[anno_rna_dta$cluster_name != "Soft-Fluidic",]
+
+anno_rna_dta$cluster_name <- factor(anno_rna_dta$cluster_name, levels = c("Soft-Elastic", "Stiff-Elastic"))
 
 colnames(anno_rna_dta) <- gsub("-", "_", colnames(anno_rna_dta))
 anno_rna_dta <- as.data.frame(anno_rna_dta)
@@ -59,7 +62,7 @@ fractions_res_long <- fractions_res %>%
 #cell_type_blacklist <- c("Cycling", "Other Stromal", "SMC", "Other_Immune")
 #fractions_res_long <- fractions_res_long %>% filter(!name %in% cell_type_blacklist)
 fractions_res_long$name <- factor(fractions_res_long$name)
-levels(fractions_res_long$name) <- c("Astro", "BEC", "exN", "inN", "Lymphocyte", "Malignant", "Oligo", "OPC", "Other", "Pericyte", "TAM", "VLMC", "vSMC")
+levels(fractions_res_long$name) <- c("Astro", "BEC", "exN", "inN", "Lymphocyte", "Malignant", "TAM", "Oligo", "Pericyte", "Other", "VLMC", "vSMC")
 
 dummy_df <- fractions_res_long
 dummy_df$IDH.status <- "IDHwt"
@@ -70,7 +73,7 @@ d <- fractions_res_long
 results <- analyze_3_cluster_comparisons_barplot(
   data = d,
   cluster_colors = palette_mre_profile,
-  cluster_levels = c("Soft-Elastic", "Soft-Fluidic", "Stiff-Elastic"),
+  cluster_levels = c("Soft-Elastic", "Stiff-Elastic"),
   plot_ncol = 2,
   adjust_method = "tukey",
   show_ns = FALSE,
@@ -84,36 +87,6 @@ ggsave(
   plot = results$plot,
   path = output_dir,
   filename = "bayesprism_idhmut_gbmcare_mem_barplot_reannotated.pdf",
-  width = 12.5,
-  height = 5,
-  dpi = 700
-)
-
-
-
-# remove rare cell types
-#cell_type_blacklist <- c("Cycling", "Other Stromal", "SMC", "Other_Immune")
-#fractions_res_long <- fractions_res_long %>% filter(!name %in% cell_type_blacklist)
-cell_type_blacklist <- c("exN", "inN")
-d_sub  <- d %>% filter(!name %in% cell_type_blacklist)
-d_sub$name <- factor(d_sub$name)
-
-results <- analyze_3_cluster_comparisons_barplot(
-  data = d_sub,
-  cluster_colors = palette_mre_profile,
-  cluster_levels = c("Soft-Elastic", "Soft-Fluidic", "Stiff-Elastic"),
-  plot_ncol = 2,
-  adjust_method = "tukey",
-  show_ns = FALSE,
-  y_scale = "free_y",
-  verbose = TRUE
-)
-
-output_dir <- "outputs/figures/figure_3/gbm_care/IDH-Mut/deconv"
-ggsave(
-  plot = results$plot,
-  path = output_dir,
-  filename = "bayesprism_idhmut_gbmcare_mem_barplot_reannotated_blacklisted.pdf",
   width = 12.5,
   height = 5,
   dpi = 700
