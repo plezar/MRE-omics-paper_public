@@ -63,7 +63,7 @@ It runs the legacy DESeq2 contrasts for IDHwt, IDHmut, one-vs-all, pairwise, col
 
 `figure_3/gbm_care/` contains cluster-oriented GBM CARE single-cell and BayesPrism scripts used for Figure 3. They are included for transparency but are not part of the standard local reproducible workflow.
 
-Large GBM CARE single-cell inputs are expected under `data/raw/external/gbm_care_reference/` and may be absent from the public repository. Cached HPC-derived intermediates are kept under `data/intermediate/figure_3/gbm_care/` so downstream Figure 3 GBM CARE scripts can be rerun without repeating the HPC steps. Result tables are written to `outputs/results/figure_3/gbm_care/`, and figures are written to `outputs/figures/figure_3/gbm_care/`.
+Large GBM CARE single-cell inputs are expected under `data/raw/external/gbm_care_reference/` and `data/raw/external/idh_mut_gbm_care/` and may be absent from the public repository. Cached HPC-derived intermediates are kept under `data/intermediate/figure_3/gbm_care/IDH-WT/` and `data/intermediate/figure_3/gbm_care/IDH-Mut/` so downstream Figure 3 GBM CARE scripts can be rerun without repeating the HPC steps. Result tables are written to matching subdirectories under `outputs/results/figure_3/gbm_care/`, and figures are written to matching subdirectories under `outputs/figures/figure_3/gbm_care/`.
 
 ## Figure 3 Enrichment Script
 

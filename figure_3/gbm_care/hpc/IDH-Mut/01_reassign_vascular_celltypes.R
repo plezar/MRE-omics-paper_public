@@ -4,13 +4,15 @@ suppressPackageStartupMessages({
   library(tidyverse)
 })
 
-input_dir <- "data/intermediate/figure_3/gbm_care"
+input_dir <- "data/intermediate/figure_3/gbm_care/IDH-Mut"
 gene_sets_dir <- "data/raw/transcriptomics/gene_sets"
-out_dir <- file.path("outputs/results/figure_3/gbm_care/04_mural_sig_scoring")
+out_dir <- file.path("outputs/results/figure_3/gbm_care/IDH-Mut/04_mural_sig_scoring")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
-counts_combined <- readRDS(file.path(input_dir, "ndGBM_umi_counts.RDS"))
-meta_data <- readRDS(file.path(input_dir, "ndGBM_meta_data.RDS"))
+counts_combined <- readRDS(file.path(input_dir, "ndGlioma_umi_counts.RDS"))
+meta_data <- readRDS(file.path(input_dir, "ndGlioma_meta_data.RDS"))
+
+meta_data$Patient  <- substr(meta_data$care_id, 1, nchar(meta_data$care_id) - 2)
 
 stopifnot(all(c("Patient", "CellType") %in% colnames(meta_data)))
 stopifnot(all(colnames(counts_combined) %in% rownames(meta_data)))
@@ -24,7 +26,7 @@ vascular_atlas_gene_sets <- vascular_atlas_gene_sets[c("Meningeal Fibroblast", "
 obj <- CreateSeuratObject(
   counts = counts_combined,
   meta.data = meta_data,
-  project = "ndGBM"
+  project = "ndGlioma"
 )
 obj <- NormalizeData(obj, verbose = FALSE)
 
@@ -77,10 +79,10 @@ vascular_celltype_comparison <- vascular_patient_celltype_scores %>%
   ) %>%
   arrange(Signature, desc(mean_of_patient_means))
 
-pericyte_obj <- subset(obj, subset = CellType == "Pericyte")
+pericyte_obj <- subset(obj, subset = CellType == "Mural")
 
 if (ncol(pericyte_obj) < 20) {
-  stop("Too few Pericyte cells for clustering: ", ncol(pericyte_obj))
+  stop("Too few Mural cells for clustering: ", ncol(pericyte_obj))
 }
 
 set.seed(123)
@@ -121,12 +123,12 @@ pericyte_cluster_sizes <- pericyte_obj@meta.data %>%
   ) %>%
   count(Cluster, Patient, name = "n_cells")
 
-write_csv(vascular_cell_scores, file.path(out_dir, "vascular_atlas_cell_level_scores.csv"))
-write_csv(vascular_patient_celltype_scores, file.path(out_dir, "vascular_atlas_patient_celltype_mean_scores.csv"))
-write_csv(vascular_celltype_comparison, file.path(out_dir, "vascular_atlas_celltype_summary.csv"))
-write_csv(pericyte_cluster_scores, file.path(out_dir, "pericyte_cluster_cell_level_scores.csv"))
-write_csv(pericyte_cluster_summary, file.path(out_dir, "pericyte_cluster_signature_summary.csv"))
-write_csv(pericyte_cluster_sizes, file.path(out_dir, "pericyte_cluster_sizes_by_patient.csv"))
+# write_csv(vascular_cell_scores, file.path(out_dir, "vascular_atlas_cell_level_scores.csv"))
+# write_csv(vascular_patient_celltype_scores, file.path(out_dir, "vascular_atlas_patient_celltype_mean_scores.csv"))
+# write_csv(vascular_celltype_comparison, file.path(out_dir, "vascular_atlas_celltype_summary.csv"))
+# write_csv(pericyte_cluster_scores, file.path(out_dir, "pericyte_cluster_cell_level_scores.csv"))
+# write_csv(pericyte_cluster_summary, file.path(out_dir, "pericyte_cluster_signature_summary.csv"))
+# write_csv(pericyte_cluster_sizes, file.path(out_dir, "pericyte_cluster_sizes_by_patient.csv"))
 
 vascular_plot_df <- vascular_patient_celltype_scores %>%
   left_join(
@@ -215,13 +217,15 @@ pericyte_reassigned_labels <- pericyte_obj@meta.data %>%
     CellID = if ("CellID" %in% colnames(.)) CellID else CellID_row,
     Cluster = as.character(seurat_clusters),
     MuralSubtype = case_when(
-      Cluster == "0" ~ "TAM",
-      Cluster == "1" ~ "vSMC",
-      Cluster == "2" ~ "Pericyte",
-      Cluster == "3" ~ "VLMC",
-      Cluster == "4" ~ "VLMC",
-      Cluster == "5" ~ "Endothel",
-      TRUE ~ "Mural"
+      Cluster == "0" ~ "Pericyte",
+      Cluster == "1" ~ "VLMC",
+      Cluster == "2" ~ "VLMC",
+      Cluster == "3" ~ "Pericyte",
+      Cluster == "4" ~ "Unresolved",
+      Cluster == "5" ~ "vSMC",
+      Cluster == "6" ~ "VLMC",
+      Cluster == "7" ~ "Unresolved",
+      Cluster == "8" ~ "VLMC"
     )
   ) %>%
   select(CellID, Patient, Cluster, MuralSubtype)
@@ -260,9 +264,9 @@ ggsave(
 meta_data_reassigned <- meta_data %>%
   left_join(pericyte_reassigned_labels, by = c("CellID", "Patient")) %>%
   mutate(
-    MuralSubtype = if_else(CellType == "Pericyte", MuralSubtype, NA_character_),
+    MuralSubtype = if_else(CellType == "Mural", MuralSubtype, NA_character_),
     CellType_reassigned = case_when(
-      CellType == "Pericyte" & !is.na(MuralSubtype) ~ MuralSubtype,
+      CellType == "Mural" & !is.na(MuralSubtype) ~ MuralSubtype,
       TRUE ~ CellType
     )
   )
@@ -272,4 +276,4 @@ write_csv(
   meta_data_reassigned,
   file.path(out_dir, "meta_data_reassigned_celltypes.csv")
 )
-saveRDS(meta_data_reassigned, file.path(input_dir, "ndGBM_meta_data_reassigned.RDS"))
+saveRDS(meta_data_reassigned, file.path(input_dir, "ndGlioma_meta_data_reassigned.RDS"))

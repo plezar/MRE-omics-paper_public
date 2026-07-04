@@ -2,7 +2,7 @@ library(tidyverse)
 library(Matrix)
 
 input_dir <- "data/raw/external/gbm_care_reference"
-output_dir <- "data/intermediate/figure_3/gbm_care"
+output_dir <- "data/intermediate/figure_3/gbm_care/IDH-WT"
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 meta_data <- readRDS(file.path(input_dir, "meta_data_qc.RDS"))
@@ -23,8 +23,6 @@ count_list <- map2(count_list, file_info$Sample, function(mat, sample_id) {Matri
 counts_combined <- do.call(cbind, count_list)
 rm(count_list)
 gc()
-
-
 
 meta_data <- meta_data %>% rownames_to_column() %>% left_join(cell_type_anno %>% select(CellID, CellType), "CellID") %>% drop_na(CellType) %>% column_to_rownames()
 

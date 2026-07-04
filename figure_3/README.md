@@ -16,6 +16,7 @@ Large GBM CARE single-cell inputs are expected under:
 
 ```text
 data/raw/external/gbm_care_reference/
+data/raw/external/idh_mut_gbm_care/
 ```
 
 Expected large input files include:
@@ -23,11 +24,15 @@ Expected large input files include:
 - `meta_data_qc.RDS`
 - `celltype_meta_data_2025_01_08.RDS`
 - `*_umi_counts.RDS`
+- `idh_mut_gbm_care/GSE326221_RAW/*_matrix.mtx.gz`
+- `idh_mut_gbm_care/GSE326221_RAW/*_filtered_feature_bc_matrix.h5`
+- `idh_mut_gbm_care/meta_data/snrna_celltype_meta_data.RDS`
 
 These files may be absent from the public repository because they are too large. Cached HPC-derived intermediates are kept under:
 
 ```text
-data/intermediate/figure_3/gbm_care/
+data/intermediate/figure_3/gbm_care/IDH-WT/
+data/intermediate/figure_3/gbm_care/IDH-Mut/
 ```
 
 These cached files let the downstream GBM CARE scripts rerun without repeating the HPC workflow:
@@ -38,13 +43,15 @@ These cached files let the downstream GBM CARE scripts rerun without repeating t
 GBM CARE result tables are written to:
 
 ```text
-outputs/results/figure_3/gbm_care/
+outputs/results/figure_3/gbm_care/IDH-WT/
+outputs/results/figure_3/gbm_care/IDH-Mut/
 ```
 
 GBM CARE figures are written to:
 
 ```text
-outputs/figures/figure_3/gbm_care/
+outputs/figures/figure_3/gbm_care/IDH-WT/
+outputs/figures/figure_3/gbm_care/IDH-Mut/
 ```
 
-The BayesPrism job script is `gbm_care/hpc/02_run_bayesprism.sh`; submit it from the repository root on the HPC system.
+The GBM CARE HPC scripts are split by IDH status under `gbm_care/hpc/IDH-WT/` and `gbm_care/hpc/IDH-Mut/`; submit job scripts from the repository root on the HPC system.

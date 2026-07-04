@@ -117,7 +117,7 @@ write_res <- function(df, out_dir, filename) {
 
 # Paths --------------------------------------------------------------
 out_dir <- "outputs/results/figure_3/gbm_care/bayesprism_malignant_gbmcare"
-cache_dir <- "data/intermediate/figure_3/gbm_care/bayesprism_malignant_gbmcare"
+cache_dir <- "data/intermediate/figure_3/gbm_care/IDH-WT"
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -142,7 +142,7 @@ for (lvl in levels(anno_rna_dta$clusterName)) {
 }
 
 # Load BayesPrism malignant expression -------------------------------
-bp_wt <- readRDS("data/intermediate/figure_3/gbm_care/BayesPrism_res_GBM-CARE_reannotated.rds")
+bp_wt <- readRDS("data/intermediate/figure_3/gbm_care/IDH-WT/BayesPrism_res_GBM-CARE_reannotated.rds")
 
 meta_wt <- anno_rna_dta[anno_rna_dta$Tumortype == "GBM", , drop = FALSE]
 

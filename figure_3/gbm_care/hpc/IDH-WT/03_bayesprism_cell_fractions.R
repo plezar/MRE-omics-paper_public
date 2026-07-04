@@ -8,29 +8,9 @@ source("src/MEM_cluster_comparisons.R")
 
 
 # Load BayesPrism deconvolved expression data
-bp.res <- readRDS("data/intermediate/figure_3/gbm_care/BayesPrism_res_GBM-CARE_reannotated.rds")
+bp.res <- readRDS("data/intermediate/figure_3/gbm_care/IDH-WT/BayesPrism_res_GBM-CARE_reannotated.rds")
 X <- get.exp(bp=bp.res, state.or.type="type")
 fractions_res <- BayesPrism::get.fraction(bp=bp.res, which.theta = "final", state.or.type = "type")
-
-sample_id_map <- c(
-  "T19-027" = "A",
-  "T19-030" = "B",
-  "T19-031" = "O",
-  "T19-039" = "C",
-  "T20-058" = "F",
-  "T20-066" = "P",
-  "T20-222" = "H",
-  "T20-236" = "I",
-  "T20-248" = "K"
-)
-sample_patients <- sub("-[^-]+$", "", rownames(fractions_res))
-sample_rois <- sub("^.*-", "", rownames(fractions_res))
-mapped_samples <- ifelse(
-  sample_patients %in% names(sample_id_map),
-  paste(sample_id_map[sample_patients], sample_rois, sep = "-"),
-  rownames(fractions_res)
-)
-rownames(fractions_res) <- mapped_samples
 
 #write.csv(fractions_res, "outputs/results/figure_3/gbm_care/BayesPrism_fractions.csv", row.names = TRUE, quote = FALSE)
 

@@ -7,4 +7,4 @@
 
 cd "${SGE_O_WORKDIR:-$PWD}"
 conda activate bioinfo
-Rscript figure_3/gbm_care/01_bayesprism.R
+Rscript figure_3/gbm_care/hpc/IDH-WT/02_run_bayesprism.R

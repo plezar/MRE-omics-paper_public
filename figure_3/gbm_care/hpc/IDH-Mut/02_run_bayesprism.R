@@ -10,7 +10,7 @@ suppressPackageStartupMessages({
 })
 
 run_reference_qc <- function(sc_counts, cell_type_labels, cell_state_labels) {
-  qc_dir <- "outputs/figures/figure_3/gbm_care/qc"
+  qc_dir <- "outputs/figures/figure_3/gbm_care/IDH-Mut/qc"
   dir.create(qc_dir, recursive = TRUE, showWarnings = FALSE)
 
   pdf(
@@ -88,8 +88,7 @@ prepare_bulk_rna <- function() {
   )
   anno_rna$Sample <- rownames(anno_rna)
 
-  # IDHwt only (GBM); exclude IDHmut (IDH_glioma)
-  keep_samples <- rownames(anno_rna)[anno_rna$Tumortype == "GBM"]
+  keep_samples <- rownames(anno_rna)[anno_rna$Tumortype == "IDH_glioma"]
   keep_samples <- keep_samples[keep_samples %in% colnames(total_rna)]
   total_rna <- total_rna[, keep_samples, drop = FALSE]
   anno_rna <- anno_rna[keep_samples, , drop = FALSE]
@@ -137,12 +136,12 @@ run_bayesprism <- function(reference_counts, mixture, cell_type_labels, cell_sta
 }
 
 main <- function() {
-  message("Running BayesPrism for GBM-CARE")
+  message("Running BayesPrism for IDH-Mut GBM-CARE")
 
-  input_dir <- "data/intermediate/figure_3/gbm_care"
-  output_dir <- "data/intermediate/figure_3/gbm_care"
-  counts_combined <- readRDS(file.path(input_dir, "ndGBM_umi_counts.RDS"))
-  meta_data <- readRDS(file.path(input_dir, "ndGBM_meta_data_reassigned.RDS"))
+  input_dir <- "data/intermediate/figure_3/gbm_care/IDH-Mut"
+  output_dir <- "data/intermediate/figure_3/gbm_care/IDH-Mut"
+  counts_combined <- readRDS(file.path(input_dir, "ndGlioma_umi_counts.RDS"))
+  meta_data <- readRDS(file.path(input_dir, "ndGlioma_meta_data_reassigned.RDS"))
 
   # THIS IS FOR TESTING PURPOSES ONLY - SUBSET TO 4000 CELLS
   #sample_idx <- sample(1:ncol(counts_combined), 4000)
