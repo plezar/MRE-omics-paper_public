@@ -1,7 +1,7 @@
 #!/bin/bash
 #$ -M mzarodn2@nd.edu   # Email address for job notification
 #$ -m abe            # Send mail when job begins, ends and aborts
-#$ -pe smp 10     # Specify parallel environment and legal core size
+#$ -pe smp 64     # Specify parallel environment and legal core size
 #$ -q long           # Specify queue
 #$ -N bayes       # Specify job name
 

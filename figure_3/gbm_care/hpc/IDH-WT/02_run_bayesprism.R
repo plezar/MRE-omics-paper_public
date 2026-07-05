@@ -168,6 +168,7 @@ main <- function() {
   output_path <- file.path(output_dir, "BayesPrism_res_GBM-CARE_reannotated.rds")
   saveRDS(bp_res, output_path)
   message("Saved BayesPrism result to: ", output_path)
+  gc()
 
   bp_res <- run_bayesprism(
     reference_counts = reference_counts,
