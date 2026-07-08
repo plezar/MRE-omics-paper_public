@@ -273,3 +273,5 @@ write_csv(
   file.path(out_dir, "meta_data_reassigned_celltypes.csv")
 )
 saveRDS(meta_data_reassigned, file.path(input_dir, "ndGBM_meta_data_reassigned.RDS"))
+
+meta_data_reassigned  <- readRDS(file.path(input_dir, "ndGBM_meta_data_reassigned.RDS"))

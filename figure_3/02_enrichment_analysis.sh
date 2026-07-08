@@ -4,7 +4,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-ENRICHMENT_SCRIPT="${PROJECT_ROOT}/src/02_enrichment_analysis.R"
+ENRICHMENT_SCRIPT="${PROJECT_ROOT}/src/enrichment_analysis.R"
 FIGURE3_RESULTS="${PROJECT_ROOT}/outputs/results/figure_3"
 FIGURE3_OUTROOT="${FIGURE3_RESULTS}/enrichment"
 

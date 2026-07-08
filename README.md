@@ -9,6 +9,8 @@ This repository contains public analysis inputs and figure-generation scripts fo
 - `figure_1/`: scripts and outputs for Figure 1.
 - `figure_2/`: scripts and outputs for Figure 2.
 - `figure_3/`: scripts and outputs for Figure 3.
+- `figure_4/`: scripts and outputs for Figure 4.
+- `figure_5/`: scripts and outputs for Figure 5.
 - `src/`: reusable Python/R functions and shared label configuration.
 
 ## Figure 1 Axial Slice Script
@@ -67,7 +69,7 @@ Large GBM CARE single-cell inputs are expected under `data/raw/external/gbm_care
 
 ## Figure 3 Enrichment Script
 
-`figure_3/02_enrichment_analysis.sh` runs `src/02_enrichment_analysis.R` over the Figure 3 DESeq2 result tables in `outputs/results/figure_3`.
+`figure_3/02_enrichment_analysis.sh` runs `src/enrichment_analysis.R` over the Figure 3 DESeq2 result tables in `outputs/results/figure_3`.
 
 Enrichment outputs are written under `outputs/results/figure_3/enrichment`.
 
@@ -76,3 +78,37 @@ Enrichment outputs are written under `outputs/results/figure_3/enrichment`.
 `figure_3/04_volcano_plot.r` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes volcano plots plus `volcano_plot_summary.csv` to `outputs/figures/figure_3/volcano`. The shared volcano plotting helper and MRE profile palettes live in `src/plotting.R`.
 
 `figure_3/06_ssgsea.r` reads the Figure 3 DESeq2 object from `outputs/results/figure_3/dds.rds` and transcriptomic gene-set inputs from `data/raw/transcriptomics/gene_sets`. It computes legacy ssGSEA score comparisons for vascular atlas, ECM, Nomura, Wang, and Garofano signatures. Figures are written to `outputs/figures/figure_3/ssgsea`, and cell-type ssGSEA scores are written to `outputs/results/figure_3/celltype_ssgsea_scores.csv`. Shared cluster-comparison plotting helpers live in `src/MEM_cluster_comparisons.R`.
+
+## Figure 4 Proteomics Imputation And Normalization Script
+
+`figure_4/01_impute_proteomics.R` reads the raw proteomics `MSnSet` object from `data/raw/proteomics/RAWProteomicMSnbase.rds`, filters features with more than 50% missing values, imputes remaining missing values with `missForest`, and produces both VSN-normalized and quantile-normalized proteomics objects.
+
+It writes missingness and PCA PDFs to `outputs/figures/figure_4`, and writes the imputed, VSN-normalized, and quantile-normalized `MSnSet` objects to `outputs/data/figure_4`.
+
+## Figure 4 Proteomics GLMM Script
+
+`figure_4/02_differential_analysis_proteomics.R` reads the VSN-normalized proteomics object from `outputs/data/figure_4/ProteomicMSnbaseImputedNorm.rds`, proteomics sample annotations from `data/raw/proteomics/Annotation_proteomics_minimal.csv`, and Figure 2 MRE cluster assignments from `outputs/results/figure_2/MRE_clusters.csv`.
+
+It reproduces the legacy proteomics GLMM differential-abundance contrasts for GBM and Glioma, writes contrast tables to `outputs/results/figure_4/glmm_DEA`, writes DESeq2-style enrichment tables to `outputs/results/figure_4/glmm_DEA_deseq2_format`, saves combined RDS result objects to `outputs/results/figure_4`, and writes `DE_protein_numbers.pdf` to `outputs/figures/figure_4`. It uses the shared `theme_paper()` helper from `src/plotting.R`; no separate `src/utils.R` is needed.
+
+`figure_4/04_enrichment_analysis.sh` runs `src/enrichment_analysis.R` over the Figure 4 DESeq2-style proteomics tables in `outputs/results/figure_4/glmm_DEA_deseq2_format` with `--minGSSize 2`.
+
+Enrichment outputs are written under `outputs/results/figure_4/enrichment`.
+
+`figure_4/03_volcano_plot.r` reads proteomics GLMM contrast tables from `outputs/results/figure_4/glmm_DEA` and writes volcano plots plus `volcano_plot_summary.csv` to `outputs/figures/figure_4/volcano`. It uses the shared volcano plotting helper and palettes from `src/plotting.R`; no separate `src/utils.R` is needed.
+
+`figure_4/04_enrichment_barplot.R` reads Figure 4 enrichment results from `outputs/results/figure_4/enrichment` and writes pairwise GO ORA barplots to `outputs/figures/figure_4/enrichment_barplot`. It uses the shared barplot helpers from `src/enrichment_plotting.R` and the shared palettes from `src/plotting.R`; no separate `src/utils.R` is needed.
+
+## Figure 4 Metabolomics MEM Script
+
+`figure_4/05_metabolomics.r` reads normalized metabolomics values from `data/raw/metabolomics/Metabolites_norm.csv`, metabolomics annotations from `data/raw/metabolomics/metab_anno_minimal.csv`, and Figure 2 MRE cluster assignments from `outputs/results/figure_2/MRE_clusters.csv`.
+
+It reproduces the legacy metabolite MRE-cluster mixed-model plots for IDH-wild-type and IDH-mutant samples. Figures are written to `outputs/figures/figure_4/metabolomics`, and summary/results files are written to `outputs/results/figure_4/metabolomics`. Shared cluster-comparison helpers live in `src/MEM_cluster_comparisons.R`.
+
+## Figure 5 Osetrova Lipidomics Integration Scripts
+
+`figure_5/01_align_sd2a_to_local_features.R` reads the public lipid matrix from `data/raw/lipidomics/Lipids_Normalized.csv` and the Osetrova supplementary workbook from `data/raw/lipidomics/osetrova_integration/41467_2024_48734_MOESM5_ESM.xlsx`. It applies the legacy feature-matching rules and writes `SD2A_human_intensities_aligned.csv` plus `SD2A_human_feature_mapping.csv` to `outputs/data/figure_5`.
+
+`figure_5/02_compute_lipidomic_abnormality.R` reads the aligned SD2A matrix, the same Osetrova workbook, `data/raw/lipidomics/osetrova_integration/SD2B_region_coarse_mapping.csv`, and `data/raw/lipidomics/osetrova_integration/region_blacklist.txt`. It computes coarse-region median reference profiles from SD2A/SD2B and writes `SD2A_normal_profiles_median.csv` to `outputs/data/figure_5` plus `lipidomic_abnormality_spearman.csv` to `outputs/results/figure_5`.
+
+`figure_5/03_plot_lipidomic_abnormality_associations.R` reads the Figure 5 abnormality matrix from `outputs/results/figure_5/lipidomic_abnormality_spearman.csv`, lipidomics sample annotations from `data/raw/lipidomics/Lipidomics_Annotation_minimal.csv`, ROI MRE measurements from `data/raw/clinical/MRE_measurements_MRE_space.csv`, and Figure 2 cluster assignments from `outputs/results/figure_2/MRE_clusters.csv`. It writes `lipidomic_abnormality_mre_associations.csv` to `outputs/results/figure_5` and writes the cluster comparison plot to `outputs/figures/figure_5`.

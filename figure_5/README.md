@@ -1,0 +1,16 @@
+# Figure 5
+
+Figure 5 scripts are run from the repository root and use public repository paths.
+
+## Osetrova Lipidomics Integration Workflow
+
+- `01_align_sd2a_to_local_features.R` aligns the public local lipid feature names in `data/raw/lipidomics/Lipids_Normalized.csv` to the Osetrova SD2A supplementary lipid identifiers in `data/raw/lipidomics/osetrova_integration/41467_2024_48734_MOESM5_ESM.xlsx`.
+- It writes `SD2A_human_intensities_aligned.csv` and `SD2A_human_feature_mapping.csv` to `outputs/data/figure_5`.
+- `02_compute_lipidomic_abnormality.R` uses the aligned SD2A matrix, the SD2B region mapping, and the region blacklist to build coarse-region reference medians and compute tumor-sample lipidomic abnormality scores.
+- It writes `SD2A_normal_profiles_median.csv` to `outputs/data/figure_5` and `lipidomic_abnormality_spearman.csv` to `outputs/results/figure_5`.
+- `03_plot_lipidomic_abnormality_associations.R` joins the lipidomic abnormality matrix to the public lipidomics annotation, the public clinical MRE table, and the Figure 2 cluster assignments.
+- It writes `lipidomic_abnormality_mre_associations.csv` to `outputs/results/figure_5` and writes `lipidomic_abnormality_by_mre_cluster.pdf` to `outputs/figures/figure_5`.
+- `04_lipid_clustering.R` clusters local lipid features, combines tumor lipid expression, lipid-lipid correlations, SD2A normal profiles, and lipidomic abnormality annotations into a heatmap, and writes lipid cluster assignments.
+- It writes `lipid_cluster_ht.pdf` to `outputs/figures/figure_5` and `lipid_clustering.csv` to `outputs/results/figure_5`.
+- `05_lipid_mem_analysis.R` joins lipidomics, lipid cluster assignments, and Figure 2 MRE cluster assignments to model lipid abundance differences across MRE clusters within GBM and IDH-mutant glioma samples, then runs directional enrichment tests over lipid class, category, and lipid cluster annotations.
+- It writes `lipid_GBM_MEM.pdf`, `lipid_Glioma_MEM.pdf`, `idhmut_glioma_enrichment_up.pdf`, and `idhwt_gbm_enrichment_down.pdf` to `outputs/figures/figure_5`.

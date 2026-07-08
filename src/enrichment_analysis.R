@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 
 # Example:
-# Rscript src/02_enrichment_analysis.R \
+# Rscript src/enrichment_analysis.R \
 #   -i outputs/results/figure_3/deseq2_wt_stiffelastic_vs_softfluidic.csv \
 #   -o outputs/results/figure_3/enrichment/WT/StiffElasticVsSoftFluidic
 
@@ -29,7 +29,12 @@ option_list <- list(
               type    = "double",
               default = 0.05,
               help    = "Adjusted-p cutoff for selecting DE genes [%default]",
-              metavar = "double")
+              metavar = "double"),
+  make_option(c("--minGSSize"),
+              type    = "integer",
+              default = 10,
+              help    = "Minimum gene set size for enrichment tests [%default]",
+              metavar = "integer")
 )
 
 opt_parser <- OptionParser(option_list = option_list)
@@ -43,6 +48,7 @@ if (is.null(opt$input) || is.null(opt$outdir)) {
 input_csv <- opt$input
 out_dir    <- opt$outdir
 padj_cut   <- opt$padj
+min_gs_size <- opt$minGSSize
 
 # Read data -----------------------------------
 df <- read.csv(input_csv, row.names = 1, stringsAsFactors = FALSE)
@@ -74,6 +80,7 @@ go_ora_up <- enrichGO(gene          = gene_entrez_up,
                    keyType       = "ENTREZID",
                    ont           = "ALL",
                    pAdjustMethod = "BH",
+                   minGSSize     = min_gs_size,
                    pvalueCutoff  = 0.05,
                    qvalueCutoff  = 0.2)
 saveRDS(go_ora_up, file.path(ora_dir, "GO_ORA_UP_ALL.rds"))
@@ -88,6 +95,7 @@ go_ora_down <- enrichGO(gene          = gene_entrez_down,
                    keyType       = "ENTREZID",
                    ont           = "ALL",
                    pAdjustMethod = "BH",
+                   minGSSize     = min_gs_size,
                    pvalueCutoff  = 0.05,
                    qvalueCutoff  = 0.2)
 saveRDS(go_ora_down, file.path(ora_dir, "GO_ORA_DOWN_ALL.rds"))
@@ -101,6 +109,7 @@ kegg_ora <- enrichKEGG(gene          = gene_entrez,
                        organism      = "hsa",
                        keyType       = "ncbi-geneid",
                        pAdjustMethod = "BH",
+                       minGSSize     = min_gs_size,
                        pvalueCutoff  = 0.05,
                        qvalueCutoff  = 0.2)
 write.csv(as.data.frame(kegg_ora),
@@ -112,6 +121,7 @@ react_ora <- enrichPathway(gene          = gene_entrez,
                            universe      = gene_universe,
                            organism      = "human",
                            pAdjustMethod = "BH",
+                           minGSSize     = min_gs_size,
                            pvalueCutoff  = 0.05,
                            qvalueCutoff  = 0.2,
                            readable      = TRUE)
@@ -128,6 +138,7 @@ hallmark_ora <- enricher(gene          = gene_entrez,
                          universe      = gene_universe,
                          TERM2GENE     = hallmark_sets,
                          pAdjustMethod = "BH",
+                         minGSSize     = min_gs_size,
                          pvalueCutoff  = 0.05,
                          qvalueCutoff  = 0.2)
 write.csv(as.data.frame(hallmark_ora),
@@ -141,6 +152,7 @@ go_gsea <- gseGO(geneList      = gene_list,
                  keyType       = "ENTREZID",
                  #nPerm         = 1000,
                  pAdjustMethod = "BH",
+                 minGSSize     = min_gs_size,
                  pvalueCutoff  = 1)
 saveRDS(go_gsea, file.path(gsea_dir, "GO_GSEA_ALL.rds"))
 write.csv(as.data.frame(go_gsea),
@@ -152,6 +164,7 @@ hallmark_gsea <- GSEA(geneList      = gene_list,
                       TERM2GENE     = hallmark_sets,
                       pAdjustMethod = "BH",
                       #nPerm         = 1000,
+                      minGSSize     = min_gs_size,
                       pvalueCutoff  = 0.05)
 write.csv(as.data.frame(hallmark_gsea),
           file = file.path(gsea_dir, "Hallmark_GSEA.csv"),

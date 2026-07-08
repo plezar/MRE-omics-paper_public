@@ -8,6 +8,7 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 meta_data <- readRDS(file.path(input_dir, "meta_data_qc.RDS"))
 meta_data <- meta_data[meta_data$Timepoint=="Primary",]
 cell_type_anno <- readRDS(file.path(input_dir, "celltype_meta_data_2025_01_08.RDS"))
+malignant_meta_data <- readRDS(file.path(output_dir, "malignant_meta_data_2025_01_08.RDS"))
 
 rds_files <- list.files(input_dir)[grepl("\\umi_counts.RDS$", list.files(input_dir))]
 
@@ -24,7 +25,13 @@ counts_combined <- do.call(cbind, count_list)
 rm(count_list)
 gc()
 
-meta_data <- meta_data %>% rownames_to_column() %>% left_join(cell_type_anno %>% select(CellID, CellType), "CellID") %>% drop_na(CellType) %>% column_to_rownames()
+meta_data <- meta_data %>%
+  rownames_to_column() %>%
+  left_join(cell_type_anno %>% select(CellID, CellType), "CellID") %>%
+  left_join(malignant_meta_data %>% select(CellID, State), "CellID") %>%
+  drop_na(CellType) %>%
+  mutate(State = coalesce(State, CellType)) %>%
+  column_to_rownames()
 
 counts_combined <- counts_combined[,rownames(meta_data)]
 
