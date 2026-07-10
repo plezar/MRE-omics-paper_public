@@ -13,6 +13,11 @@ This repository contains public analysis inputs and figure-generation scripts fo
 - `figure_5/`: scripts and outputs for Figure 5.
 - `src/`: reusable Python/R functions and shared label configuration.
 
+## CRC Sync Scripts
+
+- `push_to_crc.sh`: syncs local `data/` to CRC.
+- `pull_from_crc.sh`: syncs CRC `data/` back to local.
+
 ## Figure 1 Axial Slice Script
 
 `figure_1/01_plot_axial_slices.py` resolves MRI files from relative paths under `data/raw/mri` and plots `Segmentation.nii.gz`, `HTS.nii.gz`, and `MRE_abnormality` over `healthy_mask.nii.gz`. Run it from the repository root so paths such as `data/raw/mri/A/Segmentation.nii.gz` resolve correctly.
