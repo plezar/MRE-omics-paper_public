@@ -10,7 +10,7 @@ source("src/MEM_cluster_comparisons.R")
 # Load BayesPrism deconvolved expression data
 bp.res <- readRDS("data/intermediate/figure_3/gbm_care/IDH-WT/BayesPrism_res_GBM-CARE_reannotated.rds")
 X <- get.exp(bp=bp.res, state.or.type="type")
-fractions_res <- BayesPrism::get.fraction(bp=bp.res, which.theta = "final", state.or.type = "type")
+fractions_res <- BayesPrism::get.fraction(bp=bp.res, which.theta = "first", state.or.type = "state")
 
 #write.csv(fractions_res, "outputs/results/figure_3/gbm_care/BayesPrism_fractions.csv", row.names = TRUE, quote = FALSE)
 
@@ -59,7 +59,7 @@ fractions_res_long <- fractions_res %>%
 #cell_type_blacklist <- c("Cycling", "Other Stromal", "SMC", "Other_Immune")
 #fractions_res_long <- fractions_res_long %>% filter(!name %in% cell_type_blacklist)
 fractions_res_long$name <- factor(fractions_res_long$name)
-levels(fractions_res_long$name) <- c("Astro", "BEC", "exN", "inN", "Lymphocyte", "Malignant", "Oligo", "OPC", "Other", "Pericyte", "TAM", "VLMC", "vSMC")
+#levels(fractions_res_long$name) <- c("Astro", "BEC", "exN", "inN", "Lymphocyte", "Malignant", "Oligo", "OPC", "Other", "Pericyte", "TAM", "VLMC", "vSMC")
 
 dummy_df <- fractions_res_long
 dummy_df$IDH.status <- "IDHmut"

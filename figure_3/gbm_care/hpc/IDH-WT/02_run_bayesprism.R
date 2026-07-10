@@ -170,11 +170,17 @@ main <- function() {
   message("Saved BayesPrism result to: ", output_path)
   gc()
 
+  cell_state_labels <- if_else(
+    meta_data$CellType == "Malignant",
+    meta_data$State,
+    meta_data$CellType
+  )
+
   bp_res <- run_bayesprism(
     reference_counts = reference_counts,
     mixture = bulk$mixture,
     cell_type_labels = meta_data$CellType,
-    cell_state_labels = meta_data$State,
+    cell_state_labels = cell_state_labels,
     n_cores = 1
   )
 
