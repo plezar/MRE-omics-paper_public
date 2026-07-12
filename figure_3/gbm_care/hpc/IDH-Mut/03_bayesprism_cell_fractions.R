@@ -9,10 +9,8 @@ source("src/MEM_cluster_comparisons.R")
 
 # Load BayesPrism deconvolved expression data
 bp.res <- readRDS("data/intermediate/figure_3/gbm_care/IDH-Mut/BayesPrism_res_GBM-CARE_reannotated.rds")
-X <- get.exp(bp=bp.res, state.or.type="type")
-fractions_res <- BayesPrism::get.fraction(bp=bp.res, which.theta = "final", state.or.type = "type")
-
-#write.csv(fractions_res, "outputs/results/figure_3/gbm_care/BayesPrism_fractions.csv", row.names = TRUE, quote = FALSE)
+fractions_type <- BayesPrism::get.fraction(bp=bp.res, which.theta = "final", state.or.type = "type")
+fractions_state <- BayesPrism::get.fraction(bp=bp.res, which.theta = "first", state.or.type = "state")
 
 
 # Prepare annotation
@@ -31,14 +29,16 @@ anno_rna_dta <- anno_rna_dta %>%
   )
 
 rownames(anno_rna_dta) <- anno_rna_dta$Sample
-anno_rna_dta <- anno_rna_dta[rownames(fractions_res),]
+anno_rna_dta <- anno_rna_dta[rownames(fractions_type),]
 
-stopifnot(rownames(anno_rna_dta) == rownames(fractions_res))
+stopifnot(rownames(anno_rna_dta) == rownames(fractions_type))
 
-fractions_res <- fractions_res[!is.na(anno_rna_dta$cluster_name),]
+fractions_type <- fractions_type[!is.na(anno_rna_dta$cluster_name),]
+fractions_state <- fractions_state[!is.na(anno_rna_dta$cluster_name),]
 anno_rna_dta <- anno_rna_dta[!is.na(anno_rna_dta$cluster_name),]
 
-fractions_res <- fractions_res[anno_rna_dta$cluster_name != "Soft-Fluidic",]
+fractions_type <- fractions_type[anno_rna_dta$cluster_name != "Soft-Fluidic",]
+fractions_state <- fractions_state[anno_rna_dta$cluster_name != "Soft-Fluidic",]
 anno_rna_dta <- anno_rna_dta[anno_rna_dta$cluster_name != "Soft-Fluidic",]
 
 anno_rna_dta$cluster_name <- factor(anno_rna_dta$cluster_name, levels = c("Soft-Elastic", "Stiff-Elastic"))
@@ -48,45 +48,93 @@ anno_rna_dta <- as.data.frame(anno_rna_dta)
 rownames(anno_rna_dta) <- anno_rna_dta$Sample
 
 
-fractions_res_long <- fractions_res %>%
-    as.data.frame() %>%
-    rownames_to_column("Sample") %>%
-    pivot_longer(!Sample, names_to = "name", values_to = "value") %>%
-    left_join(anno_rna_dta, by = "Sample") %>%
-    select(Patient.Code = Patient, IDH.status, cluster_name, name, value)
+fractions_type_long <- fractions_type %>%
+  as.data.frame() %>%
+  rownames_to_column("Sample") %>%
+  pivot_longer(!Sample, names_to = "name", values_to = "value") %>%
+  left_join(anno_rna_dta, by = "Sample") %>%
+  select(Patient.Code = Patient, IDH.status, cluster_name, name, value) %>%
+  mutate(
+    name = recode(
+      name,
+      "Astrocyte" = "Astro",
+      "Endothel" = "BEC",
+      "Endothelial" = "BEC",
+      "Excitatory neuron" = "exN",
+      "ExcNeuron" = "exN",
+      "Inhibitory neuron" = "inN",
+      "InhNeuron" = "inN",
+      "Lymphocyte" = "T/B cell",
+      "Malignant" = "Glioma",
+      "Myeloid" = "TAM",
+      "Oligodendrocyte" = "OL",
+      "Pericyte" = "Peri",
+      "Unresolved" = "Other"
+    ),
+    name = factor(name, levels = c("Astro", "BEC", "inN", "exN", "T/B cell", "Glioma", "OL", "OPC", "Other", "Peri", "TAM", "VLMC", "vSMC"))
+  )
+
+fractions_state_long <- fractions_state %>%
+  as.data.frame() %>%
+  rownames_to_column("Sample") %>%
+  pivot_longer(!Sample, names_to = "name", values_to = "value") %>%
+  filter(str_ends(name, "-like")) %>%
+  left_join(anno_rna_dta, by = "Sample") %>%
+  select(Patient.Code = Patient, IDH.status, cluster_name, name, value) %>%
+  mutate(name = factor(name))
 
 
 # Plots ---------------------------------------
 
-# remove rare cell types
-#cell_type_blacklist <- c("Cycling", "Other Stromal", "SMC", "Other_Immune")
-#fractions_res_long <- fractions_res_long %>% filter(!name %in% cell_type_blacklist)
-fractions_res_long$name <- factor(fractions_res_long$name)
-levels(fractions_res_long$name) <- c("Astro", "BEC", "exN", "inN", "Lymphocyte", "Malignant", "TAM", "Oligo", "Pericyte", "Other", "VLMC", "vSMC")
-
-dummy_df <- fractions_res_long
+dummy_df <- fractions_type_long
 dummy_df$IDH.status <- "IDHwt"
 
-fractions_res_long <- bind_rows(fractions_res_long, dummy_df)
+fractions_type_long <- bind_rows(fractions_type_long, dummy_df)
 
-d <- fractions_res_long
-results <- analyze_3_cluster_comparisons_barplot(
-  data = d,
+type_results <- analyze_3_cluster_comparisons_barplot(
+  data = fractions_type_long,
   cluster_colors = palette_mre_profile,
   cluster_levels = c("Soft-Elastic", "Stiff-Elastic"),
   plot_ncol = 2,
   adjust_method = "tukey",
   show_ns = FALSE,
   y_scale = "free_y",
+  use_absolute_y_padding = FALSE,
   verbose = TRUE
 )
 
 output_dir <- "outputs/figures/figure_3/gbm_care/IDH-Mut/deconv"
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 ggsave(
-  plot = results$plot,
+  plot = type_results$plot,
   path = output_dir,
   filename = "bayesprism_idhmut_gbmcare_mem_barplot_reannotated.pdf",
+  width = 12.5,
+  height = 5,
+  dpi = 700
+)
+
+dummy_df <- fractions_state_long
+dummy_df$IDH.status <- "IDHwt"
+
+fractions_state_long <- bind_rows(fractions_state_long, dummy_df)
+
+state_results <- analyze_3_cluster_comparisons_barplot(
+  data = fractions_state_long,
+  cluster_colors = palette_mre_profile,
+  cluster_levels = c("Soft-Elastic", "Stiff-Elastic"),
+  plot_ncol = 2,
+  adjust_method = "tukey",
+  show_ns = FALSE,
+  y_scale = "free_y",
+  use_absolute_y_padding = FALSE,
+  verbose = TRUE
+)
+
+ggsave(
+  plot = state_results$plot,
+  path = output_dir,
+  filename = "bayesprism_idhmut_gbmcare_malignant_states_mem_barplot_reannotated.pdf",
   width = 12.5,
   height = 5,
   dpi = 700

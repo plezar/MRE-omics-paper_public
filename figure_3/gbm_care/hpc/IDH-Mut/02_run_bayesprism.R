@@ -166,7 +166,7 @@ main <- function() {
     mixture = bulk$mixture,
     cell_type_labels = meta_data$CellType_reassigned,
     cell_state_labels = meta_data$State,
-    n_cores = 9
+    n_cores = 1
   )
 
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -179,7 +179,7 @@ main <- function() {
     mixture = bulk$mixture,
     cell_type_labels = meta_data$CellType,
     cell_state_labels = cell_state_labels,
-    n_cores = 9
+    n_cores = 1
   )
 
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
