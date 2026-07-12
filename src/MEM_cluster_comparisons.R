@@ -12,7 +12,8 @@ library(ggpubr)
 compute_facet_y_range <- function(data_summarised,
                                   stat_test_data,
                                   show_ns = FALSE,
-                                  force_nonnegative = FALSE) {
+                                  force_nonnegative = FALSE,
+                                  use_absolute_y_padding = TRUE) {
   y_base <- data_summarised %>%
     group_by(IDH.status, name) %>%
     summarise(
@@ -58,13 +59,19 @@ compute_facet_y_range <- function(data_summarised,
   y_range <- y_base %>%
     left_join(bracket_stats, by = c("IDH.status", "name")) %>%
     mutate(
-      y_min = min_val - pmax(0.08 * panel_range, 0.02),
-      y_max_data = max_val + pmax(0.18 * panel_range, 0.05),
-      top_buffer = pmax((0.1 + 0.1 * coalesce(max_level, 1)) * panel_range, 0.015),
+      y_min_padding = if (use_absolute_y_padding) pmax(0.08 * panel_range, 0.02) else 0.08 * panel_range,
+      y_max_padding = if (use_absolute_y_padding) pmax(0.18 * panel_range, 0.05) else 0.18 * panel_range,
+      bracket_padding = if (use_absolute_y_padding) {
+        pmax((0.1 + 0.1 * coalesce(max_level, 1)) * panel_range, 0.015)
+      } else {
+        (0.1 + 0.1 * coalesce(max_level, 1)) * panel_range
+      },
+      y_min = min_val - y_min_padding,
+      y_max_data = max_val + y_max_padding,
       y_max = if_else(
         is.na(bracket_top),
         y_max_data,
-        pmax(y_max_data, bracket_top + top_buffer)
+        pmax(y_max_data, bracket_top + bracket_padding)
       )
     ) %>%
     dplyr::select(IDH.status, name, y_min, y_max)
@@ -111,7 +118,8 @@ assign_non_overlapping_levels <- function(x_start, x_end) {
 build_stat_test_positions <- function(stats_data,
                                       data_summarised,
                                       idh_status_filter,
-                                      show_ns = FALSE) {
+                                      show_ns = FALSE,
+                                      use_absolute_y_padding = TRUE) {
   if (nrow(stats_data) == 0) {
     return(
       tibble(
@@ -183,8 +191,8 @@ build_stat_test_positions <- function(stats_data,
 
       df %>%
         mutate(
-          base_offset = pmax(0.6 * panel_range, 0.02),
-          step = pmax(0.6 * panel_range, 0.02),
+          base_offset = if (use_absolute_y_padding) pmax(0.6 * panel_range, 0.02) else 0.6 * panel_range,
+          step = if (use_absolute_y_padding) pmax(0.6 * panel_range, 0.02) else 0.6 * panel_range,
           y.position = max_errorbar + base_offset + step * pmax(level - 1, 0)
         )
     }) %>%
@@ -227,7 +235,8 @@ create_faceted_cluster_plot <- function(data,
                                         stat_test_data,
                                         cluster_colors,
                                         y_scale = "free_y",
-                                        show_ns = FALSE) {
+                                        show_ns = FALSE,
+                                        use_absolute_y_padding = TRUE) {
   idh_levels <- unique(as.character(data_summarised$IDH.status))
   feature_levels <- unique(as.character(data_summarised$name))
 
@@ -252,7 +261,8 @@ create_faceted_cluster_plot <- function(data,
     data_summarised = data_summarised,
     stat_test_data = stat_test_data,
     show_ns = show_ns,
-    force_nonnegative = is_nonnegative_data
+    force_nonnegative = is_nonnegative_data,
+    use_absolute_y_padding = use_absolute_y_padding
   ) %>%
     mutate(
       IDH.status = factor(as.character(IDH.status), levels = idh_levels),
@@ -313,7 +323,8 @@ create_faceted_cluster_barplot <- function(data,
                                            stat_test_data,
                                            cluster_colors,
                                            y_scale = "free_y",
-                                           show_ns = FALSE) {
+                                           show_ns = FALSE,
+                                           use_absolute_y_padding = TRUE) {
   idh_levels <- unique(as.character(data_summarised$IDH.status))
   feature_levels <- unique(as.character(data_summarised$name))
 
@@ -338,7 +349,8 @@ create_faceted_cluster_barplot <- function(data,
     data_summarised = data_summarised,
     stat_test_data = stat_test_data,
     show_ns = show_ns,
-    force_nonnegative = is_nonnegative_data
+    force_nonnegative = is_nonnegative_data,
+    use_absolute_y_padding = use_absolute_y_padding
   ) %>%
     mutate(
       IDH.status = factor(as.character(IDH.status), levels = idh_levels),
@@ -418,7 +430,8 @@ analyze_3_cluster_comparisons <- function(data,
                                         adjust_method = "tukey",
                                         y_scale = "free_y",
                                         show_ns = FALSE,
-                                        verbose = TRUE) {
+                                        verbose = TRUE,
+                                        use_absolute_y_padding = TRUE) {
   
   # Validate input data
   required_cols <- c("Patient.Code", "IDH.status", "cluster_name", "name", "value")
@@ -546,7 +559,8 @@ analyze_3_cluster_comparisons <- function(data,
         stats_data = stats_data,
         data_summarised = data_summarised,
         idh_status_filter = idh_status_filter,
-        show_ns = show_ns
+        show_ns = show_ns,
+        use_absolute_y_padding = use_absolute_y_padding
       )
     )
   }
@@ -566,7 +580,8 @@ analyze_3_cluster_comparisons <- function(data,
     stat_test_data = stat_test_data,
     cluster_colors = cluster_colors,
     y_scale = y_scale,
-    show_ns = show_ns
+    show_ns = show_ns,
+    use_absolute_y_padding = use_absolute_y_padding
   )
   
   # Print verbose output if requested
@@ -610,8 +625,9 @@ analyze_3_cluster_comparisons <- function(data,
 #' @param cluster_levels Character vector specifying cluster order (optional)
 #' @param facet_ncol Number of columns for facet_wrap (default: 7)
 #' @param adjust_method Method of p value adjustment (default: tukey)
-#' @param show_ns Logical, whether to show non-significant comparisons (default: FALSE)
 #' @param verbose Logical, whether to print detailed statistical output (default: TRUE)
+#' @param use_absolute_y_padding Logical, whether to keep legacy absolute y-axis
+#'   padding for statistical brackets (default: TRUE)
 #'
 #' @return A list containing:
 #'   - plot: Combined ggplot object (barplot rendering)
@@ -629,7 +645,8 @@ analyze_3_cluster_comparisons_barplot <- function(data,
                                                   adjust_method = "tukey",
                                                   y_scale = "free_y",
                                                   show_ns = FALSE,
-                                                  verbose = TRUE) {
+                                                  verbose = TRUE,
+                                                  use_absolute_y_padding = TRUE) {
   if (is.null(cluster_levels)) {
     cluster_levels <- sort(unique(as.character(data$cluster_name)))
   }
@@ -650,7 +667,8 @@ analyze_3_cluster_comparisons_barplot <- function(data,
     plot_ncol = plot_ncol,
     adjust_method = adjust_method,
     show_ns = show_ns,
-    verbose = verbose
+    verbose = verbose,
+    use_absolute_y_padding = use_absolute_y_padding
   )
 
   stat_test_data <- bind_rows(results$stat_test_list)
@@ -660,7 +678,8 @@ analyze_3_cluster_comparisons_barplot <- function(data,
     stat_test_data = stat_test_data,
     cluster_colors = cluster_colors,
     y_scale = y_scale,
-    show_ns = show_ns
+    show_ns = show_ns,
+    use_absolute_y_padding = use_absolute_y_padding
   )
 
   results

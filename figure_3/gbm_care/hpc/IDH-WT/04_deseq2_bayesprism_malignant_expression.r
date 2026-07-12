@@ -164,57 +164,57 @@ dds_wt <- run_deseq(
   count_mat = counts_wt,
   meta_df = meta_wt,
   keep_genes = keep,
-  design_formula = ~ 0 + Patient + clusterName
+  design_formula = ~ 1
 )
 saveRDS(dds_wt, file.path(cache_dir, "dds_malignant_gbmcare_wt.rds"))
 
-res_wt_stiffelastic_vs_softfluidic <- results(
-  dds_wt,
-  contrast = c("clusterName", "Stiff.Elastic", "Soft.Fluidic")
-)
-res_wt_stiffelastic_vs_softelastic <- results(
-  dds_wt,
-  name = "clusterNameStiff.Elastic"
-)
-res_wt_softfluidic_vs_softelastic <- results(
-  dds_wt,
-  name = "clusterNameSoft.Fluidic"
-)
+# res_wt_stiffelastic_vs_softfluidic <- results(
+#   dds_wt,
+#   contrast = c("clusterName", "Stiff.Elastic", "Soft.Fluidic")
+# )
+# res_wt_stiffelastic_vs_softelastic <- results(
+#   dds_wt,
+#   name = "clusterNameStiff.Elastic"
+# )
+# res_wt_softfluidic_vs_softelastic <- results(
+#   dds_wt,
+#   name = "clusterNameSoft.Fluidic"
+# )
 
-res_wt_stiffelastic_vs_softfluidic <- tidy_res(res_wt_stiffelastic_vs_softfluidic, gene_symbols)
-res_wt_stiffelastic_vs_softelastic <- tidy_res(res_wt_stiffelastic_vs_softelastic, gene_symbols)
-res_wt_softfluidic_vs_softelastic <- tidy_res(res_wt_softfluidic_vs_softelastic, gene_symbols)
+# res_wt_stiffelastic_vs_softfluidic <- tidy_res(res_wt_stiffelastic_vs_softfluidic, gene_symbols)
+# res_wt_stiffelastic_vs_softelastic <- tidy_res(res_wt_stiffelastic_vs_softelastic, gene_symbols)
+# res_wt_softfluidic_vs_softelastic <- tidy_res(res_wt_softfluidic_vs_softelastic, gene_symbols)
 
-write_res(res_wt_stiffelastic_vs_softfluidic, out_dir, "deseq2_malignant_gbmcare_wt_stiffelastic_vs_softfluidic.csv")
-write_res(res_wt_stiffelastic_vs_softelastic, out_dir, "deseq2_malignant_gbmcare_wt_stiffelastic_vs_softelastic.csv")
-write_res(res_wt_softfluidic_vs_softelastic, out_dir, "deseq2_malignant_gbmcare_wt_softfluidic_vs_softelastic.csv")
+# write_res(res_wt_stiffelastic_vs_softfluidic, out_dir, "deseq2_malignant_gbmcare_wt_stiffelastic_vs_softfluidic.csv")
+# write_res(res_wt_stiffelastic_vs_softelastic, out_dir, "deseq2_malignant_gbmcare_wt_stiffelastic_vs_softelastic.csv")
+# write_res(res_wt_softfluidic_vs_softelastic, out_dir, "deseq2_malignant_gbmcare_wt_softfluidic_vs_softelastic.csv")
 
-# WT: 1 vs all -------------------------------------------------------
-groups <- c("Stiff_Elastic", "Soft_Elastic", "Soft_Fluidic")
-group_filename_labels <- c(
-  "Stiff_Elastic" = "stiffelastic",
-  "Soft_Elastic" = "softelastic",
-  "Soft_Fluidic" = "softfluidic"
-)
+# # WT: 1 vs all -------------------------------------------------------
+# groups <- c("Stiff_Elastic", "Soft_Elastic", "Soft_Fluidic")
+# group_filename_labels <- c(
+#   "Stiff_Elastic" = "stiffelastic",
+#   "Soft_Elastic" = "softelastic",
+#   "Soft_Fluidic" = "softfluidic"
+# )
 
-wt_each_vs_all_list <- list()
-for (grp in groups) {
-  dds <- run_deseq(
-    count_mat = counts_wt,
-    meta_df = meta_wt,
-    keep_genes = keep,
-    design_formula = as.formula(paste("~ 0 + Patient +", grp))
-  )
-  res <- results(dds, name = paste0(grp, "1"))
-  res_df <- tidy_res(res, gene_symbols)
-  wt_each_vs_all_list[[grp]] <- res_df
+# wt_each_vs_all_list <- list()
+# for (grp in groups) {
+#   dds <- run_deseq(
+#     count_mat = counts_wt,
+#     meta_df = meta_wt,
+#     keep_genes = keep,
+#     design_formula = as.formula(paste("~ 0 + Patient +", grp))
+#   )
+#   res <- results(dds, name = paste0(grp, "1"))
+#   res_df <- tidy_res(res, gene_symbols)
+#   wt_each_vs_all_list[[grp]] <- res_df
 
-  write_res(
-    res_df,
-    out_dir,
-    paste0("deseq2_malignant_gbmcare_wt_", group_filename_labels[[grp]], "_vs_all.csv")
-  )
-}
+#   write_res(
+#     res_df,
+#     out_dir,
+#     paste0("deseq2_malignant_gbmcare_wt_", group_filename_labels[[grp]], "_vs_all.csv")
+#   )
+# }
 
-message("Malignant BayesPrism DE analyses complete.")
-message("Results saved to: ", out_dir)
+# message("Malignant BayesPrism DE analyses complete.")
+# message("Results saved to: ", out_dir)
