@@ -268,7 +268,8 @@ meta_data_reassigned <- meta_data %>%
     CellType_reassigned = case_when(
       CellType == "Mural" & !is.na(MuralSubtype) ~ MuralSubtype,
       TRUE ~ CellType
-    )
+    ),
+    State = coalesce(State, CellType_reassigned)
   )
 
 write_csv(pericyte_reassigned_labels, file.path(out_dir, "pericyte_reassigned_labels.csv"))

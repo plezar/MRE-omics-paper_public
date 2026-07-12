@@ -8,6 +8,7 @@ output_dir <- "data/intermediate/figure_3/gbm_care/IDH-Mut"
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 meta_data <- readRDS(file.path(meta_dir, "snrna_celltype_meta_data.RDS"))
+malignant_meta_data <- readRDS(file.path(meta_dir, "snrna_malignant_meta_data.RDS"))
 if (!"Timepoint" %in% colnames(meta_data) && "care_id" %in% colnames(meta_data)) {
   meta_data <- meta_data %>%
     mutate(
@@ -21,6 +22,13 @@ if (!"Timepoint" %in% colnames(meta_data) && "care_id" %in% colnames(meta_data))
 if ("Timepoint" %in% colnames(meta_data)) {
   meta_data <- meta_data[meta_data$Timepoint == "Primary", ]
 }
+
+malignant_state <- malignant_meta_data %>%
+  transmute(
+    CellID,
+    State = if_else(str_detect(cell_state, "-like$"), cell_state, paste0(cell_state, "-like"))
+  )
+meta_data$State <- malignant_state$State[match(meta_data$CellID, malignant_state$CellID)]
 
 meta_sample_ids <- unique(str_remove(rownames(meta_data), "-[^-]+-1$"))
 

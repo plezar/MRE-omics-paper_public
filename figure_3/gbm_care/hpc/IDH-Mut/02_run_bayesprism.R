@@ -148,10 +148,16 @@ main <- function() {
   #meta_data <- meta_data[sample_idx,]
   #counts_combined <- counts_combined[, sample_idx]
 
+  cell_state_labels <- if_else(
+    meta_data$CellType == "Malignant",
+    meta_data$State,
+    meta_data$CellType
+  )
+
   reference_counts <- run_reference_qc(
     sc_counts = counts_combined,
     cell_type_labels = meta_data$CellType_reassigned,
-    cell_state_labels = meta_data$CellType_reassigned
+    cell_state_labels = meta_data$State
   )
 
   bulk <- prepare_bulk_rna()
@@ -159,7 +165,7 @@ main <- function() {
     reference_counts = reference_counts,
     mixture = bulk$mixture,
     cell_type_labels = meta_data$CellType_reassigned,
-    cell_state_labels = meta_data$CellType_reassigned,
+    cell_state_labels = meta_data$State,
     n_cores = 9
   )
 
@@ -172,7 +178,7 @@ main <- function() {
     reference_counts = reference_counts,
     mixture = bulk$mixture,
     cell_type_labels = meta_data$CellType,
-    cell_state_labels = meta_data$CellType,
+    cell_state_labels = cell_state_labels,
     n_cores = 9
   )
 
