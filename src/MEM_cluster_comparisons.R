@@ -119,7 +119,8 @@ build_stat_test_positions <- function(stats_data,
                                       data_summarised,
                                       idh_status_filter,
                                       show_ns = FALSE,
-                                      use_absolute_y_padding = TRUE) {
+                                      use_absolute_y_padding = TRUE,
+                                      bracket_spacing_multiplier = 0.6) {
   if (nrow(stats_data) == 0) {
     return(
       tibble(
@@ -191,8 +192,8 @@ build_stat_test_positions <- function(stats_data,
 
       df %>%
         mutate(
-          base_offset = if (use_absolute_y_padding) pmax(0.6 * panel_range, 0.02) else 0.6 * panel_range,
-          step = if (use_absolute_y_padding) pmax(0.6 * panel_range, 0.02) else 0.6 * panel_range,
+          base_offset = if (use_absolute_y_padding) pmax(bracket_spacing_multiplier * panel_range, 0.02) else bracket_spacing_multiplier * panel_range,
+          step = if (use_absolute_y_padding) pmax(bracket_spacing_multiplier * panel_range, 0.02) else bracket_spacing_multiplier * panel_range,
           y.position = max_errorbar + base_offset + step * pmax(level - 1, 0)
         )
     }) %>%
@@ -431,7 +432,8 @@ analyze_3_cluster_comparisons <- function(data,
                                         y_scale = "free_y",
                                         show_ns = FALSE,
                                         verbose = TRUE,
-                                        use_absolute_y_padding = TRUE) {
+                                        use_absolute_y_padding = TRUE,
+                                        bracket_spacing_multiplier = 0.6) {
   
   # Validate input data
   required_cols <- c("Patient.Code", "IDH.status", "cluster_name", "name", "value")
@@ -560,7 +562,8 @@ analyze_3_cluster_comparisons <- function(data,
         data_summarised = data_summarised,
         idh_status_filter = idh_status_filter,
         show_ns = show_ns,
-        use_absolute_y_padding = use_absolute_y_padding
+        use_absolute_y_padding = use_absolute_y_padding,
+        bracket_spacing_multiplier = bracket_spacing_multiplier
       )
     )
   }
@@ -628,6 +631,8 @@ analyze_3_cluster_comparisons <- function(data,
 #' @param verbose Logical, whether to print detailed statistical output (default: TRUE)
 #' @param use_absolute_y_padding Logical, whether to keep legacy absolute y-axis
 #'   padding for statistical brackets (default: TRUE)
+#' @param bracket_spacing_multiplier Numeric multiplier for vertical spacing
+#'   between statistical brackets (default: 0.6)
 #'
 #' @return A list containing:
 #'   - plot: Combined ggplot object (barplot rendering)
@@ -646,7 +651,8 @@ analyze_3_cluster_comparisons_barplot <- function(data,
                                                   y_scale = "free_y",
                                                   show_ns = FALSE,
                                                   verbose = TRUE,
-                                                  use_absolute_y_padding = TRUE) {
+                                                  use_absolute_y_padding = TRUE,
+                                                  bracket_spacing_multiplier = 0.6) {
   if (is.null(cluster_levels)) {
     cluster_levels <- sort(unique(as.character(data$cluster_name)))
   }
@@ -668,7 +674,8 @@ analyze_3_cluster_comparisons_barplot <- function(data,
     adjust_method = adjust_method,
     show_ns = show_ns,
     verbose = verbose,
-    use_absolute_y_padding = use_absolute_y_padding
+    use_absolute_y_padding = use_absolute_y_padding,
+    bracket_spacing_multiplier = bracket_spacing_multiplier
   )
 
   stat_test_data <- bind_rows(results$stat_test_list)

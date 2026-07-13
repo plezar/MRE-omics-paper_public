@@ -6,7 +6,9 @@ Figure 3 scripts are run from the repository root and use public repository path
 
 - `01_deseq2.R` writes DESeq2 outputs to `outputs/results/figure_3` and `outputs/figures/figure_3`.
 - `02_enrichment_analysis.sh` runs enrichment analysis from Figure 3 DESeq2 tables.
-- `03_enrichment_barplot.R`, `04_volcano_plot.r`, and `06_ssgsea.r` generate Figure 3 plots from public inputs and intermediate outputs.
+- `03_enrichment_barplot.R` and `04_volcano_plot.r` generate Figure 3 plots from public inputs and intermediate outputs.
+- `05_define_gene_signatures.R` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes MRE RNA gene signature `.RData` files to the same directory.
+- `06_ssgsea.r` computes ssGSEA scores and plots from public inputs and intermediate outputs.
 
 ## GBM CARE HPC Workflow
 

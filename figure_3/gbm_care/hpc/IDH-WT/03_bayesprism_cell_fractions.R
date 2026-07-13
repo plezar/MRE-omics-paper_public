@@ -91,6 +91,7 @@ type_results <- analyze_3_cluster_comparisons_barplot(
   show_ns = FALSE,
   y_scale = "free_y",
   use_absolute_y_padding = FALSE,
+  bracket_spacing_multiplier = 1,
   verbose = TRUE
 )
 

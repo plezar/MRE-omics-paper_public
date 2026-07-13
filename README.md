@@ -82,6 +82,8 @@ Enrichment outputs are written under `outputs/results/figure_3/enrichment`.
 
 `figure_3/04_volcano_plot.r` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes volcano plots plus `volcano_plot_summary.csv` to `outputs/figures/figure_3/volcano`. The shared volcano plotting helper and MRE profile palettes live in `src/plotting.R`.
 
+`figure_3/05_define_gene_signatures.R` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes Entrez, Ensembl, and symbol MRE RNA gene signature `.RData` files to `outputs/results/figure_3`.
+
 `figure_3/06_ssgsea.r` reads the Figure 3 DESeq2 object from `outputs/results/figure_3/dds.rds` and transcriptomic gene-set inputs from `data/raw/transcriptomics/gene_sets`. It computes legacy ssGSEA score comparisons for vascular atlas, ECM, Nomura, Wang, and Garofano signatures. Figures are written to `outputs/figures/figure_3/ssgsea`, and cell-type ssGSEA scores are written to `outputs/results/figure_3/celltype_ssgsea_scores.csv`. Shared cluster-comparison plotting helpers live in `src/MEM_cluster_comparisons.R`.
 
 ## Figure 4 Proteomics Imputation And Normalization Script
