@@ -65,6 +65,13 @@ fractions_type_long <- fractions_type %>%
     name = factor(name, levels = c("Astro", "BEC", "inN", "exN", "T/B cell", "Glioma", "OL", "OPC", "Other", "Peri", "TAM", "VLMC", "vSMC"))
   )
 
+dir.create("outputs/results", recursive = TRUE, showWarnings = FALSE)
+write.csv(
+  fractions_type_long,
+  "outputs/results/bayesprism_idhwt_fractions_type_long.csv",
+  row.names = FALSE
+)
+
 fractions_state_long <- fractions_state %>%
   as.data.frame() %>%
   rownames_to_column("Sample") %>%

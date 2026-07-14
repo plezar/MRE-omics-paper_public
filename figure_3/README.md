@@ -69,6 +69,8 @@ outputs/results/figure_3/gbm_care/IDH-WT/
 outputs/results/figure_3/gbm_care/IDH-Mut/
 ```
 
+The IDH-WT and IDH-Mut BayesPrism cell-fraction scripts also write long-format cell-type fractions to `outputs/results/bayesprism_idhwt_fractions_type_long.csv` and `outputs/results/bayesprism_idhmut_fractions_type_long.csv`.
+
 GBM CARE figures are written to:
 
 ```text
