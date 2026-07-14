@@ -81,6 +81,12 @@ fractions_state_long <- fractions_state %>%
   select(Patient.Code = Patient, IDH.status, cluster_name, name, value) %>%
   mutate(name = factor(name))
 
+write.csv(
+  fractions_state_long,
+  "outputs/results/bayesprism_idhwt_fractions_state_long.csv",
+  row.names = FALSE
+)
+
 
 # Plots ---------------------------------------
 
