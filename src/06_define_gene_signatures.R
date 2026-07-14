@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
 
 file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
 if (length(file_arg) == 0) {
-  script_path <- normalizePath("figure_3/05_define_gene_signatures.R", mustWork = FALSE)
+  script_path <- normalizePath("src/06_define_gene_signatures.R", mustWork = FALSE)
 } else {
   script_path <- normalizePath(sub("^--file=", "", file_arg[1]), mustWork = FALSE)
 }

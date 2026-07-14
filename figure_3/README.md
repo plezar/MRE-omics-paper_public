@@ -7,8 +7,28 @@ Figure 3 scripts are run from the repository root and use public repository path
 - `01_deseq2.R` writes DESeq2 outputs to `outputs/results/figure_3` and `outputs/figures/figure_3`.
 - `02_enrichment_analysis.sh` runs enrichment analysis from Figure 3 DESeq2 tables.
 - `03_enrichment_barplot.R` and `04_volcano_plot.r` generate Figure 3 plots from public inputs and intermediate outputs.
-- `05_define_gene_signatures.R` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes MRE RNA gene signature `.RData` files to the same directory.
-- `06_ssgsea.r` computes ssGSEA scores and plots from public inputs and intermediate outputs.
+- `05_ssgsea.r` computes ssGSEA scores and plots from public inputs and intermediate outputs.
+- `src/06_define_gene_signatures.R` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes MRE RNA gene signature `.RData` files to the same directory.
+- `07_ssgsea_survival_analysis.R` runs CGGA and TCGA ssGSEA survival analyses from the Figure 3 gene signatures and existing cohort RDS caches in `data/intermediate/figure_3/survival`. It writes KM/CoxPH outputs to `outputs/figures/figure_3/survival_ssgsea`.
+- `tcga_cgga/` contains standalone CGGA and TCGA preparation scripts that write survival cohort caches to `data/intermediate/figure_3/survival`.
+
+The standalone CGGA cache-preparation script uses raw CGGA files from:
+
+```text
+data/raw/external/cgga/
+```
+
+The standalone TCGA cache-preparation script uses `TCGAbiolinks` with GDC open-access STAR count data under:
+
+```text
+data/raw/external/tcga/GDCdata/
+```
+
+cBioPortal clinical progression annotations for TCGA cache preparation are read from:
+
+```text
+data/raw/external/tcga/tcga_cbioportal_data_clinical_patient.txt
+```
 
 ## GBM CARE HPC Workflow
 
