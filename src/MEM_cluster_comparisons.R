@@ -1077,7 +1077,8 @@ analyze_2_cluster_comparisons <- function(data,
                                         plot_ncol = 2,
                                         adjust_method = "tukey",
                                         show_ns = FALSE,
-                                        verbose = TRUE) {
+                                        verbose = TRUE,
+                                        y_scale = "free_y") {
   
   # Validate input data
   required_cols <- c("Patient.Code", "IDH.status", "cluster_name", "name", "value")
@@ -1223,7 +1224,8 @@ analyze_2_cluster_comparisons <- function(data,
     data_summarised = data_summarised,
     stat_test_data = stat_test_data,
     cluster_colors = cluster_colors,
-    show_ns = show_ns
+    show_ns = show_ns,
+    y_scale = y_scale
   )
   
   # Print verbose output if requested

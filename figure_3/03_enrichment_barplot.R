@@ -22,7 +22,7 @@ output_dir <- file.path(project_root, "outputs", "figures", "figure_3", "enrichm
 height <- 1.75
 width <- 2.25
 n_terms  <- 5
-clip_width <- 32
+clip_width <- 28
 axis_shrink <- 7
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -73,6 +73,7 @@ for (i in seq_along(comparison_dirs)) {
       fill_high = down_fill_high,
       legend_pos = "bottom",
       axis_shrink = axis_shrink,
+      x_offset_fraction = 0.1,
       show_y_right = FALSE
     ) + xlab(NULL)
   }
@@ -85,6 +86,7 @@ for (i in seq_along(comparison_dirs)) {
       fill_high = up_fill_high,
       legend_pos = "bottom",
       axis_shrink = axis_shrink,
+      x_offset_fraction = 0.1,
       show_y_right = FALSE
     ) + xlab(NULL)
   }

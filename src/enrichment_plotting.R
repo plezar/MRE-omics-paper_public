@@ -32,6 +32,7 @@ make_panel <- function(df,
                        legend_pos = "right",
                        x_breaks = NULL,
                        axis_shrink = 3,
+                       x_offset_fraction = 0.02,
                        show_y_right = FALSE) {
   direction <- match.arg(direction)
 
@@ -42,7 +43,7 @@ make_panel <- function(df,
     )
 
   max_fe <- max(abs(df$FE_signed), na.rm = TRUE)
-  x_off <- 0.02 * max_fe
+  x_off <- x_offset_fraction * max_fe
 
   p <- ggplot(df, aes(x = FE_signed, y = Description, fill = neglogFDR)) +
     geom_col(width = 0.8, color = "black") +
@@ -54,8 +55,8 @@ make_panel <- function(df,
         label = Description
       ),
       inherit.aes = FALSE,
-      size = 3,
-      nudge_y = -0.1,
+      size = 3.5,
+      nudge_y = -0.2,
       hjust = if (direction == "down") 1 else 0,
       vjust = 0
     ) +

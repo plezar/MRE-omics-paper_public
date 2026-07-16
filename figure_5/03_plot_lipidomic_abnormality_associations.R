@@ -97,7 +97,8 @@ make_cluster_plot <- function(data, output_file) {
     cluster_levels = cluster_levels_to_plot,
     adjust_method = "tukey",
     show_ns = FALSE,
-    verbose = FALSE
+    verbose = FALSE,
+    y_scale = "fixed"
   )
 
   p_cluster <- cluster_results$plot +
@@ -106,7 +107,7 @@ make_cluster_plot <- function(data, output_file) {
       y = "Lipidomic abnormality\n1 - Spearman R"
     )
 
-  ggsave(output_file, p_cluster, width = 5.1 * 0.95, height = 5 * 0.95, dpi = 700)
+  ggsave(output_file, p_cluster, width = 4.5, height = 4.5, dpi = 700)
 }
 
 make_cluster_plot(abnormality_long, cluster_plot_output)
