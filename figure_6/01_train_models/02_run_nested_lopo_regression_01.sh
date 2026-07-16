@@ -12,7 +12,7 @@ cd "$SGE_O_WORKDIR" || exit 1
 
 DATA_DIR="data/intermediate/figure_6"
 PARAM_DIR="data/intermediate/figure_6/param/01"
-RESPONSE_DIR="outputs/results/figure_6/response/candidates"
+RESPONSE_DIR="data/intermediate/figure_6/response/candidates"
 JOBS=23
 RESPONSE_CSV=$1
 
@@ -25,4 +25,4 @@ Rscript figure_6/01_train_models/01_run_nested_lopo_regression.R \
     --output-dir outputs/results/figure_6/train_models/01/${RESPONSE_CSV%.csv} \
     --jobs $JOBS
 
-#for i in outputs/results/figure_6/response/candidates/*.csv; do qsub figure_6/01_train_models/02_run_nested_lopo_regression_01.sh "${i##*/}"; done
+#for i in data/intermediate/figure_6/response/candidates/*.csv; do qsub figure_6/01_train_models/02_run_nested_lopo_regression_01.sh "${i##*/}"; done

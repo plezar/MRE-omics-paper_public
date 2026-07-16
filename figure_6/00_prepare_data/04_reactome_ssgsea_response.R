@@ -22,7 +22,7 @@ script_dir <- dirname(script_path)
 repo_root <- normalizePath(file.path(script_dir, "..", ".."), mustWork = TRUE)
 data_dir <- file.path(repo_root, "data", "intermediate", "figure_6")
 
-response_dir <- file.path(repo_root, "outputs", "results", "figure_6", "response")
+response_dir <- file.path(data_dir, "response")
 dir.create(response_dir, recursive = TRUE, showWarnings = FALSE)
 
 train_df <- read_csv(
