@@ -8,7 +8,7 @@
 
 module load R/4.4.0/
 
-cd "$(dirname "$0")/../.." || exit 1
+cd "$SGE_O_WORKDIR" || exit 1
 
 DATA_DIR="data/intermediate/figure_6"
 PARAM_DIR="data/intermediate/figure_6/param/02"
