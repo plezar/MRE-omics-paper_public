@@ -4,6 +4,7 @@
 #$ -pe smp 24     # Specify parallel environment and legal core size
 #$ -q long           # Specify queue
 #$ -N lopo       # Specify job name
+#$ -cwd
 
 module load R/4.4.0/
 
