@@ -125,3 +125,7 @@ It reproduces the legacy metabolite MRE-cluster mixed-model plots for IDH-wild-t
 ## Figure 6 Preparation
 
 `figure_6/00_prepare_data/` builds the Figure 6 ROI-level MRI teacher features and Reactome pathway response tables. It reads public MRI and clinical inputs from `data/raw`, writes prepared tables to `data/intermediate/figure_6`, writes pathway responses to `outputs/results/figure_6/response`, and writes mixed-model screening figures to `outputs/figures/figure_6`. See `figure_6/README.md` for the run order.
+
+## Figure 6 Model Training
+
+`figure_6/01_train_models/` runs the nested leave-one-patient-out random-forest models using the prepared Figure 6 training data and candidate pathway responses. New model results are written to `outputs/results/figure_6/train_models`, and nRMSE figures are written to `outputs/figures/figure_6`. The committed legacy model result cache used to reproduce the nRMSE plots is kept in `data/intermediate/figure_6/train_models/results_git`.
