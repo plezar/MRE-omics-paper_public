@@ -14,4 +14,4 @@
 
 The preparation scripts read MRI data from `data/raw/mri`, clinical data from `data/raw/clinical`, and the Figure 3 DESeq2 object from `outputs/results/figure_3/dds.rds`. They write feature, training, and pathway-response tables to `data/intermediate/figure_6`, and figures to `outputs/figures/figure_6`. The candidate-pathway filename list is `data/raw/figure_6/candidate_pathways.csv`.
 
-`01_train_models/` reads the training table, parameter files, and candidate response files from `data/intermediate/figure_6`. New nested-LOPO model results are written to `outputs/results/figure_6/train_models`; nRMSE figures are written to `outputs/figures/figure_6`. The committed legacy result cache used by the plotting scripts is stored in `data/intermediate/figure_6/train_models/results_git`.
+`01_train_models/` reads the training table, parameter files, and candidate response files from `data/intermediate/figure_6`. Nested-LOPO model results are written to `data/intermediate/figure_6/train_models`; nRMSE figures are written to `outputs/figures/figure_6`.

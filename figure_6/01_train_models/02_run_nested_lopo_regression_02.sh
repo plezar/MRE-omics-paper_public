@@ -23,7 +23,7 @@ Rscript figure_6/01_train_models/01_run_nested_lopo_regression.R \
     --modality-combinations "$PARAM_DIR/teacher_model_trimmean_feature_modality_pairs.csv" \
     --response-data "$RESPONSE_DIR/$RESPONSE_CSV" \
     --n-permutations 1000 \
-    --output-dir "outputs/results/figure_6/train_models/02/${RESPONSE_CSV%.csv}" \
+    --output-dir "data/intermediate/figure_6/train_models/02/${RESPONSE_CSV%.csv}" \
     --jobs "$JOBS"
 
 #qsub figure_6/01_train_models/02_run_nested_lopo_regression_02.sh REACTOME_ELECTRIC_TRANSMISSION_ACROSS_GAP_JUNCTIONS.csv
