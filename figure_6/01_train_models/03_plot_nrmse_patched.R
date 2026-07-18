@@ -9,8 +9,8 @@ source("src/plotting.R")
 response_name <- "REACTOME_ELECTRIC_TRANSMISSION_ACROSS_GAP_JUNCTIONS"
 #response_name <- "REACTOME_CDH11_HOMOTYPIC_AND_HETEROTYPIC_INTERACTIONS"
 
-roi_results_dir <- file.path("data/intermediate/figure_6/train_models/results_git/01", response_name)
-patched_results_dir <- file.path("data/intermediate/figure_6/train_models/results_git/02", response_name)
+roi_results_dir <- file.path("data/intermediate/figure_6/train_models/01", response_name)
+patched_results_dir <- file.path("data/intermediate/figure_6/train_models/02", response_name)
 figure_path <- file.path(
   "outputs/figures/figure_6",
   paste0(response_name, "_nrmse_patched_comparison.pdf")

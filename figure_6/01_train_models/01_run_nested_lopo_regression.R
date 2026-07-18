@@ -415,7 +415,7 @@ defaults <- list(
   feature_modalities = NULL,
   modality_combinations = NULL,
   response_data = NULL,
-  output_dir = "outputs/results/figure_6/train_models",
+  output_dir = "data/intermediate/figure_6/train_models",
   n_permutations = 1000L,
   jobs = 1L,
   seed = 20260411L

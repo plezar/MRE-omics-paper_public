@@ -128,4 +128,4 @@ It reproduces the legacy metabolite MRE-cluster mixed-model plots for IDH-wild-t
 
 ## Figure 6 Model Training
 
-`figure_6/01_train_models/` runs the nested leave-one-patient-out random-forest models using the prepared Figure 6 training data and candidate pathway responses. New model results are written to `outputs/results/figure_6/train_models`, and nRMSE figures are written to `outputs/figures/figure_6`. The committed legacy model result cache used to reproduce the nRMSE plots is kept in `data/intermediate/figure_6/train_models/results_git`.
+`figure_6/01_train_models/` runs the nested leave-one-patient-out random-forest models using the prepared Figure 6 training data and candidate pathway responses. Model results are written to `data/intermediate/figure_6/train_models`, and nRMSE figures are written to `outputs/figures/figure_6`.
