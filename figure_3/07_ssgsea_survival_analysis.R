@@ -16,13 +16,18 @@ cox_plot_min_height <- 1.45
 cox_plot_height_per_term <- 0.18
 cox_plot_height_padding <- 0.65
 
-file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
-if (length(file_arg) == 0) {
-  script_path <- normalizePath("figure_3/07_ssgsea_survival_analysis.R", mustWork = FALSE)
-} else {
-  script_path <- normalizePath(sub("^--file=", "", file_arg[1]), mustWork = FALSE)
+if (!exists("project_root", inherits = FALSE)) {
+  script_source <- sys.frames()[[1]]$ofile
+  file_arg <- grep("^--file=", commandArgs(FALSE), value = TRUE)
+  if (!is.null(script_source)) {
+    script_path <- normalizePath(script_source, mustWork = TRUE)
+  } else if (length(file_arg) > 0) {
+    script_path <- normalizePath(sub("^--file=", "", file_arg[1]), mustWork = FALSE)
+  } else {
+    script_path <- normalizePath("figure_3/07_ssgsea_survival_analysis.R", mustWork = FALSE)
+  }
+  project_root <- normalizePath(file.path(dirname(script_path), ".."), mustWork = TRUE)
 }
-project_root <- normalizePath(file.path(dirname(script_path), ".."), mustWork = TRUE)
 
 source(file.path(project_root, "src", "plotting.R"))
 source(file.path(project_root, "src", "06_define_gene_signatures.R"))
