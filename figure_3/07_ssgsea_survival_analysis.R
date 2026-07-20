@@ -318,7 +318,19 @@ save_km_plot <- function(
   )
 }
 
-save_cox_outputs <- function(df, time_col, event_col, strata_col, adjust_covars, file_prefix, output_dir) {
+save_cox_outputs <- function(
+  df,
+  time_col,
+  event_col,
+  strata_col,
+  adjust_covars,
+  file_prefix,
+  output_dir,
+  cox_width = cox_plot_width,
+  cox_height = NULL,
+  hr_xlim = c(0.2, 600),
+  cox_label_spacing = FALSE
+) {
   covars <- adjust_covars[adjust_covars %in% colnames(df)]
   keep_cols <- c(time_col, event_col, strata_col, covars)
   cox_df <- df[complete.cases(df[, keep_cols, drop = FALSE]), keep_cols, drop = FALSE]
@@ -360,6 +372,9 @@ save_cox_outputs <- function(df, time_col, event_col, strata_col, adjust_covars,
   )
 
   res$term_label <- vapply(res$term, standardize_cox_term, FUN.VALUE = character(1))
+  if (isTRUE(cox_label_spacing)) {
+    res$term_label <- sub("^(Signature|Gender)(HIGH|Male)$", "\\1 \\2", res$term_label)
+  }
   res$is_sig <- res$pvalue < 0.1
   res$p_label <- ifelse(res$is_sig, paste0("p=", signif(res$pvalue, 2)), "")
   res$term_color <- vapply(
@@ -389,7 +404,7 @@ save_cox_outputs <- function(df, time_col, event_col, strata_col, adjust_covars,
     scale_color_identity(guide = "none") +
     coord_flip() +
     scale_x_discrete(labels = term_labels, drop = FALSE) +
-    scale_y_log10(limits = c(0.2, 600), breaks = c(1, 10)) +
+  scale_y_log10(limits = hr_xlim, breaks = c(1, 10)) +
     labs(
       x = NULL,
       y = "Hazard ratio (log scale)",
@@ -401,8 +416,8 @@ save_cox_outputs <- function(df, time_col, event_col, strata_col, adjust_covars,
     plot = p,
     filename = paste0(file_prefix, "_CoxPH_ssGSEA.pdf"),
     path = output_dir,
-    width = cox_plot_width,
-    height = plot_height,
+    width = cox_width,
+    height = if (is.null(cox_height)) plot_height else cox_height,
     dpi = 700
   )
 }
@@ -415,7 +430,11 @@ run_cgga_survival <- function(
   output_dir,
   color_map = NULL,
   plot_width = km_plot_width,
-  plot_height = km_plot_height
+  plot_height = km_plot_height,
+  cox_width = cox_plot_width,
+  cox_height = NULL,
+  hr_xlim = c(0.2, 600),
+  cox_label_spacing = FALSE
 ) {
   if (sum(subset_idx, na.rm = TRUE) < 10) {
     message("Skipping ", cohort_label, " (too few samples).")
@@ -462,7 +481,11 @@ run_cgga_survival <- function(
       strata_col,
       c("Age", "Gender", "MGMTp_methylation_status", "Grade"),
       file_prefix,
-      output_dir
+      output_dir,
+      cox_width,
+      cox_height,
+      hr_xlim,
+      cox_label_spacing
     )
   }
 }
@@ -474,7 +497,11 @@ run_tcga_survival <- function(
   output_dir,
   color_map = NULL,
   plot_width = km_plot_width,
-  plot_height = km_plot_height
+  plot_height = km_plot_height,
+  cox_width = cox_plot_width,
+  cox_height = NULL,
+  hr_xlim = c(0.2, 600),
+  cox_label_spacing = FALSE
 ) {
   vsd_mat <- get_filtered_vsd(dds)
   scores <- score_ssgsea(vsd_mat, gene_sets)
@@ -519,7 +546,11 @@ run_tcga_survival <- function(
       strata_col,
       c("age_at_diagnosis", "paper_Gender", "paper_MGMT.promoter.status", "paper_Grade"),
       file_prefix,
-      output_dir
+      output_dir,
+      cox_width,
+      cox_height,
+      hr_xlim,
+      cox_label_spacing
     )
 
     if (all(c("PFS_months", "PFS_event") %in% colnames(analysis_df))) {
@@ -543,7 +574,11 @@ run_tcga_survival <- function(
         strata_col,
         c("age_at_diagnosis", "paper_Gender", "paper_MGMT.promoter.status", "paper_Grade"),
         pfs_prefix,
-        output_dir
+        output_dir,
+        cox_width,
+        cox_height,
+        hr_xlim,
+        cox_label_spacing
       )
 
       if (cohort_label == "TCGA_GBM" && "paper_MGMT.promoter.status" %in% colnames(analysis_df)) {
@@ -583,7 +618,11 @@ run_tcga_survival <- function(
             strata_col,
             c("age_at_diagnosis", "paper_Gender", "paper_Grade"),
             mgmt_prefix,
-            output_dir
+            output_dir,
+            cox_width,
+            cox_height,
+            hr_xlim,
+            cox_label_spacing
           )
         }
       }

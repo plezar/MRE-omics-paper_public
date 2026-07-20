@@ -498,7 +498,11 @@ make_context_given_profile_plot <- function(
       size = point_text_size,
       show.legend = FALSE
     ) +
-    scale_x_discrete(drop = FALSE, limits = context_levels) +
+    scale_x_discrete(
+      drop = FALSE,
+      limits = context_levels,
+      labels = stats::setNames(context_levels, as.character(seq_along(context_levels)))
+    ) +
     scale_color_manual(values = palette_mre_profile, drop = FALSE) +
     scale_y_continuous(labels = scales::label_number(accuracy = 0.1)) +
     labs(
@@ -902,13 +906,14 @@ region_data <- plot_df %>%
 vessel_data <- plot_df %>%
   mutate(
     vessel_code = as.integer(round(VAI_peak_shift_image)),
-    context = case_when(
-      vessel_code == 1L ~ vessel_levels[[1]],
-      vessel_code == 2L ~ vessel_levels[[2]],
-      vessel_code == 3L ~ vessel_levels[[3]],
-      vessel_code == 4L ~ vessel_levels[[4]],
-      vessel_code == 5L ~ vessel_levels[[5]],
-      TRUE ~ NA_character_
+    context = dplyr::recode(
+      vessel_code,
+      `1` = "Art",
+      `2` = "Art+",
+      `3` = "AV",
+      `4` = "Ven+",
+      `5` = "Ven",
+      .default = NA_character_
     ),
     context = factor(context, levels = vessel_levels)
   ) %>%

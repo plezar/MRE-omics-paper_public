@@ -120,7 +120,11 @@ run_figure6_cgga_survival <- function(
   color_map = high_color_map,
   plot_width = 2.81,
   plot_height = 3.45,
-  figure_dir = file.path(repo_root, "outputs", "figures", "figure_6", "survival_analysis")
+  figure_dir = file.path(repo_root, "outputs", "figures", "figure_6", "survival_analysis"),
+  cox_width = 3.13,
+  cox_height = 1.45,
+  hr_xlim = c(0.6, 600),
+  cox_label_spacing = TRUE
 ) {
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   gene_sets_symbol <- get_reactome_gene_sets("symbol", pathways)
@@ -128,8 +132,8 @@ run_figure6_cgga_survival <- function(
   dds_325 <- readRDS(file.path(repo_root, "data", "intermediate", "figure_3", "survival", "CGGA-325.rds"))
   dds_693 <- readRDS(file.path(repo_root, "data", "intermediate", "figure_3", "survival", "CGGA-693.rds"))
 
-  run_cgga_survival(dds_325, is_cgga_gbm(dds_325), gene_sets_symbol, "CGGA325_GBM", output_dir, color_map, plot_width, plot_height)
-  run_cgga_survival(dds_693, is_cgga_gbm(dds_693), gene_sets_symbol, "CGGA693_GBM", output_dir, color_map, plot_width, plot_height)
+  run_cgga_survival(dds_325, is_cgga_gbm(dds_325), gene_sets_symbol, "CGGA325_GBM", output_dir, color_map, plot_width, plot_height, cox_width, cox_height, hr_xlim, cox_label_spacing)
+  run_cgga_survival(dds_693, is_cgga_gbm(dds_693), gene_sets_symbol, "CGGA693_GBM", output_dir, color_map, plot_width, plot_height, cox_width, cox_height, hr_xlim, cox_label_spacing)
   move_survival_figures(output_dir, figure_dir, "CGGA")
 
   invisible(TRUE)
@@ -141,13 +145,17 @@ run_figure6_tcga_survival <- function(
   color_map = high_color_map,
   plot_width = 2.81,
   plot_height = 3.45,
-  figure_dir = file.path(repo_root, "outputs", "figures", "figure_6", "survival_analysis")
+  figure_dir = file.path(repo_root, "outputs", "figures", "figure_6", "survival_analysis"),
+  cox_width = 3.13,
+  cox_height = 1.45,
+  hr_xlim = c(0.6, 600),
+  cox_label_spacing = TRUE
 ) {
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
   gene_sets_ensembl <- get_reactome_gene_sets("ensembl", pathways)
 
   dds_gbm <- readRDS(file.path(repo_root, "data", "intermediate", "figure_3", "survival", "TCGA-GBM.rds"))
-  run_tcga_survival(dds_gbm, gene_sets_ensembl, "TCGA_GBM", output_dir, color_map, plot_width, plot_height)
+  run_tcga_survival(dds_gbm, gene_sets_ensembl, "TCGA_GBM", output_dir, color_map, plot_width, plot_height, cox_width, cox_height, hr_xlim, cox_label_spacing)
   move_survival_figures(output_dir, figure_dir, "TCGA")
 
   invisible(TRUE)
@@ -160,15 +168,19 @@ run_figure6_reactome_survival <- function(
   figure_dir = file.path(repo_root, "outputs", "figures", "figure_6", "survival_analysis"),
   color_map = high_color_map,
   plot_width = 2.81,
-  plot_height = 3.45
+  plot_height = 3.45,
+  cox_width = 3.13,
+  cox_height = 1.45,
+  hr_xlim = c(0.6, 600),
+  cox_label_spacing = TRUE
 ) {
   pathways <- read_candidate_pathway_names()
 
   if (isTRUE(run_cgga)) {
-    run_figure6_cgga_survival(output_dir, pathways, color_map, plot_width, plot_height, figure_dir)
+    run_figure6_cgga_survival(output_dir, pathways, color_map, plot_width, plot_height, figure_dir, cox_width, cox_height, hr_xlim, cox_label_spacing)
   }
   if (isTRUE(run_tcga)) {
-    run_figure6_tcga_survival(output_dir, pathways, color_map, plot_width, plot_height, figure_dir)
+    run_figure6_tcga_survival(output_dir, pathways, color_map, plot_width, plot_height, figure_dir, cox_width, cox_height, hr_xlim, cox_label_spacing)
   }
 
   invisible(TRUE)

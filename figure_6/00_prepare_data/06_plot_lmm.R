@@ -16,6 +16,76 @@ if (length(file_arg) > 0) {
 repo_root <- normalizePath(file.path(dirname(script_path), "..", ".."), mustWork = TRUE)
 source(file.path(repo_root, "src", "plotting.R"))
 
+# Plot of LMM R2 ========
+lmm_eval <- read.csv(
+  file.path(repo_root, "data", "intermediate", "figure_6", "pathway_lmm_summary.csv")
+)
+
+lmm_eval <- lmm_eval %>%
+  filter(model_name == "stiffness_viscosity") %>%
+  arrange(desc(marginal_r2))
+
+lmm_bar_df <- lmm_eval %>%
+  slice_head(n = 10) %>%
+  mutate(
+    label = stringr::str_replace_all(pathway, "_", " "),
+    label = stringr::str_remove(label, "^REACTOME "),
+    label = stringr::str_trunc(label, width = 46, side = "right", ellipsis = "..."),
+    label = forcats::fct_reorder(label, marginal_r2)
+  )
+
+max_r2 <- max(lmm_bar_df$marginal_r2, na.rm = TRUE)
+x_off <- 0.02 * max_r2
+
+p <- ggplot(lmm_bar_df, aes(x = marginal_r2, y = label, fill = marginal_r2)) +
+  geom_col(width = 0.8, color = "black") +
+  geom_text(
+    data = lmm_bar_df,
+    aes(x = marginal_r2 + x_off, y = label, label = label),
+    inherit.aes = FALSE,
+    hjust = 0,
+    vjust = 0,
+    nudge_y = -0.1,
+    size = 3
+  ) +
+  scale_fill_gradient(
+    low = palette_mre_profile_low[["Soft-Fluidic"]],
+    high = palette_mre_profile_high[["Soft-Fluidic"]],
+    labels = scales::label_number(accuracy = 0.01),
+    name = expression("Marginal " * R^2)
+  ) +
+  scale_x_continuous(
+    breaks = pretty(c(0, max_r2), n = 3),
+    labels = scales::label_number(accuracy = 0.01),
+    expand = expansion(mult = c(0.02, 1.5)),
+    limits = c(0, 1.35 * max_r2)
+  ) +
+  labs(x = "Marginal R²", y = NULL) +
+  coord_cartesian(clip = "off") +
+  theme_paper(12) +
+  theme(
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    legend.position = "right",
+    legend.title = element_text(size = 10),
+    legend.text = element_text(size = 9),
+    legend.key.height = grid::unit(7.5, "pt")
+  )
+
+ggsave(
+  filename = file.path(repo_root, "outputs", "figures", "figure_6", "lmm_plot.pdf"),
+  plot = p,
+  width = 6.05,
+  height = 3,
+  units = "in",
+  dpi = 300
+)
+
+writeLines(
+  paste0(head(lmm_eval, 10)$pathway, ".csv"),
+  file.path(repo_root, "data", "raw", "figure_6", "candidate_pathways.csv")
+)
+
 
 # Scatter plot ========
 
