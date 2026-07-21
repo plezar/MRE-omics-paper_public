@@ -6,8 +6,12 @@ suppressPackageStartupMessages({
 
 source("src/plotting.R")
 
-response_name <- "REACTOME_ELECTRIC_TRANSMISSION_ACROSS_GAP_JUNCTIONS"
-#response_name <- "REACTOME_CDH11_HOMOTYPIC_AND_HETEROTYPIC_INTERACTIONS"
+response_names <- c(
+  "REACTOME_ELECTRIC_TRANSMISSION_ACROSS_GAP_JUNCTIONS",
+  "REACTOME_CDH11_HOMOTYPIC_AND_HETEROTYPIC_INTERACTIONS"
+)
+
+for (response_name in response_names) {
 
 roi_results_dir <- file.path("data/intermediate/figure_6/train_models/01", response_name)
 patched_results_dir <- file.path("data/intermediate/figure_6/train_models/02", response_name)
@@ -157,3 +161,4 @@ ggsave(
   units = "in",
   dpi = 300
 )
+}
