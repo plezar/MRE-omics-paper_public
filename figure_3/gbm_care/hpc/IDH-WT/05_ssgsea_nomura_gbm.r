@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
 })
 
 source("src/plotting.R")
-source("src/MEM_cluster_comparisons.R")
+source("src/LMM_emmeans.r")
 
 # Paths and constants ---------------------------------------
 dds_path <- "data/intermediate/figure_3/gbm_care/IDH-WT/dds_malignant_gbmcare_wt.rds"

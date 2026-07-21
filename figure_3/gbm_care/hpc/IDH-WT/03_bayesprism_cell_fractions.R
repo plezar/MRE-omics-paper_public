@@ -4,7 +4,7 @@ library(edgeR)
 library(tidyverse)
 
 source("src/plotting.R")
-source("src/MEM_cluster_comparisons.R")
+source("src/LMM_emmeans.r")
 
 
 # Load BayesPrism deconvolved expression data

@@ -30,7 +30,7 @@ if (!exists("project_root", inherits = FALSE)) {
 }
 
 source(file.path(project_root, "src", "plotting.R"))
-source(file.path(project_root, "src", "06_define_gene_signatures.R"))
+source(file.path(project_root, "src", "define_signature_genes.R"))
 
 get_filtered_vsd <- function(dds) {
   keep <- rowSums(assay(dds) >= 10) >= 0.05 * ncol(dds)

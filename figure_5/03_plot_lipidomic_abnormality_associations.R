@@ -1,7 +1,7 @@
 library(tidyverse)
 
 source("src/plotting.R")
-source("src/MEM_cluster_comparisons.R")
+source("src/LMM_emmeans.r")
 
 abnormality_input <- "outputs/results/figure_5/lipidomic_abnormality_spearman.csv"
 annotation_input <- "data/raw/lipidomics/Lipidomics_Annotation_minimal.csv"

@@ -12,7 +12,7 @@ if (!dir.exists(file.path(repo_root, "src"))) {
 }
 
 source(file.path(repo_root, "src", "plotting.R"))
-source(file.path(repo_root, "src", "MEM_cluster_comparisons.R"))
+source(file.path(repo_root, "src", "LMM_emmeans.r"))
 
 metabolite_path <- file.path(repo_root, "data", "raw", "metabolomics", "Metabolites_norm.csv")
 annotation_path <- file.path(repo_root, "data", "raw", "metabolomics", "metab_anno_minimal.csv")

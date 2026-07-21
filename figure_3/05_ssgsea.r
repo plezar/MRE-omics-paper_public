@@ -5,7 +5,7 @@ library(tidyverse)
 library(cowplot)
 
 source("src/plotting.R")
-source("src/MEM_cluster_comparisons.R")
+source("src/LMM_emmeans.r")
 
 # Paths and constants ---------------------------------------
 results_dir <- "outputs/results/figure_3"

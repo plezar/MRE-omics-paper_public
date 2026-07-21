@@ -22,7 +22,7 @@ This repository contains public analysis inputs and figure-generation scripts fo
 
 `figure_1/01_plot_axial_slices.py` resolves MRI files from relative paths under `data/raw/mri` and plots `Segmentation.nii.gz`, `HTS.nii.gz`, and `MRE_abnormality` over `healthy_mask.nii.gz`. Run it from the repository root so paths such as `data/raw/mri/A/Segmentation.nii.gz` resolve correctly.
 
-`MRE_abnormality` is generated in memory from `MRE/Gabs.nii` and `MRE/Y.nii` after mean normalization by `norm_mask.nii.gz`, using `normalize_by_mask()` and `classify_mre_abnormality()` in `src/mre.py`; the generated profile is not written to disk.
+`MRE_abnormality` is generated in memory from `MRE/Gabs.nii` and `MRE/Y.nii` after mean normalization by `norm_mask.nii.gz`, using `normalize_by_mask()` and `classify_mre_abnormality()` in `src/mri.py`; the generated profile is not written to disk.
 
 Figure 1 outputs are written to `outputs/figures/figure_1`.
 
@@ -82,9 +82,9 @@ Enrichment outputs are written under `outputs/results/figure_3/enrichment`.
 
 `figure_3/04_volcano_plot.r` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes volcano plots plus `volcano_plot_summary.csv` to `outputs/figures/figure_3/volcano`. The shared volcano plotting helper and MRE profile palettes live in `src/plotting.R`.
 
-`src/06_define_gene_signatures.R` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes Entrez, Ensembl, and symbol MRE RNA gene signature `.RData` files to `outputs/results/figure_3`.
+`src/define_signature_genes.R` reads pairwise DESeq2 tables from `outputs/results/figure_3` and writes Entrez, Ensembl, and symbol MRE RNA gene signature `.RData` files to `outputs/results/figure_3`.
 
-`figure_3/06_ssgsea.r` reads the Figure 3 DESeq2 object from `outputs/results/figure_3/dds.rds` and transcriptomic gene-set inputs from `data/raw/transcriptomics/gene_sets`. It computes legacy ssGSEA score comparisons for vascular atlas, ECM, Nomura, Wang, and Garofano signatures. Figures are written to `outputs/figures/figure_3/ssgsea`, and cell-type ssGSEA scores are written to `outputs/results/figure_3/celltype_ssgsea_scores.csv`. Shared cluster-comparison plotting helpers live in `src/MEM_cluster_comparisons.R`.
+`figure_3/06_ssgsea.r` reads the Figure 3 DESeq2 object from `outputs/results/figure_3/dds.rds` and transcriptomic gene-set inputs from `data/raw/transcriptomics/gene_sets`. It computes legacy ssGSEA score comparisons for vascular atlas, ECM, Nomura, Wang, and Garofano signatures. Figures are written to `outputs/figures/figure_3/ssgsea`, and cell-type ssGSEA scores are written to `outputs/results/figure_3/celltype_ssgsea_scores.csv`. Shared cluster-comparison plotting helpers live in `src/LMM_emmeans.r`.
 
 ## Figure 4 Proteomics Imputation And Normalization Script
 
@@ -110,7 +110,7 @@ Enrichment outputs are written under `outputs/results/figure_4/enrichment`.
 
 `figure_4/05_metabolomics.r` reads normalized metabolomics values from `data/raw/metabolomics/Metabolites_norm.csv`, metabolomics annotations from `data/raw/metabolomics/metab_anno_minimal.csv`, and Figure 2 MRE cluster assignments from `outputs/results/figure_2/MRE_clusters.csv`.
 
-It reproduces the legacy metabolite MRE-cluster mixed-model plots for IDH-wild-type and IDH-mutant samples. Figures are written to `outputs/figures/figure_4/metabolomics`, and summary/results files are written to `outputs/results/figure_4/metabolomics`. Shared cluster-comparison helpers live in `src/MEM_cluster_comparisons.R`.
+It reproduces the legacy metabolite MRE-cluster mixed-model plots for IDH-wild-type and IDH-mutant samples. Figures are written to `outputs/figures/figure_4/metabolomics`, and summary/results files are written to `outputs/results/figure_4/metabolomics`. Shared cluster-comparison helpers live in `src/LMM_emmeans.r`.
 
 ## Figure 5 Osetrova Lipidomics Integration Scripts
 

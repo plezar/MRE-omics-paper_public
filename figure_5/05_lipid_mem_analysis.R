@@ -2,7 +2,7 @@ library(tidyverse)
 library(edgeR)
 
 source("src/plotting.R")
-source("src/MEM_cluster_comparisons.R")
+source("src/LMM_emmeans.r")
 
 lipidomic_input <- "data/raw/lipidomics/Lipids_Normalized.csv"
 annotation_input <- "data/raw/lipidomics/Lipidomics_Annotation_minimal.csv"
