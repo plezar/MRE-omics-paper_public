@@ -65,6 +65,12 @@ fit_one_model <- function(pathway_name, data, model_name, predictor_names) {
     icc = NA_real_,
     intercept_estimate = NA_real_,
     intercept_p_value = NA_real_,
+    stiffness_estimate = NA_real_,
+    stiffness_std_error = NA_real_,
+    stiffness_p_value = NA_real_,
+    viscosity_estimate = NA_real_,
+    viscosity_std_error = NA_real_,
+    viscosity_p_value = NA_real_,
     fit_status = "ok",
     fit_message = NA_character_
   )
@@ -146,13 +152,12 @@ fit_one_model <- function(pathway_name, data, model_name, predictor_names) {
 
   for (predictor_name in predictor_names) {
     estimate_col <- paste0(tolower(predictor_name), "_estimate")
+    std_error_col <- paste0(tolower(predictor_name), "_std_error")
     p_value_out_col <- paste0(tolower(predictor_name), "_p_value")
-
-    result_row[[estimate_col]] <- NA_real_
-    result_row[[p_value_out_col]] <- NA_real_
 
     if (predictor_name %in% rownames(coef_mat)) {
       result_row[[estimate_col]] <- coef_mat[predictor_name, "Estimate"]
+      result_row[[std_error_col]] <- coef_mat[predictor_name, "Std. Error"]
       if (length(p_value_col) > 0) {
         result_row[[p_value_out_col]] <- coef_mat[predictor_name, p_value_col[[1]]]
       }

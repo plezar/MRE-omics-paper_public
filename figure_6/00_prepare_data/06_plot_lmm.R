@@ -81,6 +81,76 @@ ggsave(
   dpi = 300
 )
 
+lmm_fixed_effect_df <- lmm_bar_df %>%
+  dplyr::select(label, stiffness_estimate, stiffness_std_error, viscosity_estimate, viscosity_std_error) %>%
+  tidyr::pivot_longer(
+    cols = -label,
+    names_to = c("predictor", ".value"),
+    names_pattern = "(stiffness|viscosity)_(estimate|std_error)"
+  ) %>%
+  mutate(
+    predictor = recode(
+      predictor,
+      stiffness = "Stiffness",
+      viscosity = "Viscosity"
+    ),
+    y = as.numeric(label) + if_else(predictor == "Stiffness", 0.14, -0.14)
+  )
+
+effect_limit <- max(
+  abs(lmm_fixed_effect_df$estimate - lmm_fixed_effect_df$std_error),
+  abs(lmm_fixed_effect_df$estimate + lmm_fixed_effect_df$std_error),
+  na.rm = TRUE
+)
+effect_label_x <- 1.15 * effect_limit
+
+lmm_fixed_effect_plot <- ggplot(
+  lmm_fixed_effect_df,
+  aes(x = estimate, y = y, color = predictor)
+) +
+  geom_vline(xintercept = 0, color = "grey50", lty = 2, linewidth = 0.4) +
+  geom_segment(
+    aes(x = estimate - std_error, xend = estimate + std_error, yend = y),
+    linewidth = 0.7
+  ) +
+  geom_point(size = 2.3) +
+  geom_text(
+    data = lmm_bar_df,
+    aes(x = effect_label_x, y = as.numeric(label), label = label),
+    inherit.aes = FALSE,
+    hjust = 0,
+    vjust = 0,
+    nudge_y = -0.1,
+    size = 3
+  ) +
+  scale_color_manual(
+    values = c("Stiffness" = "black", "Viscosity" = "grey50"),
+    name = NULL
+  ) +
+  scale_x_continuous(
+    expand = expansion(mult = c(0.1, 2.4)),
+    limits = c(-1.15 * effect_limit, effect_label_x)
+  ) +
+  scale_y_continuous(breaks = seq_along(levels(lmm_bar_df$label)), labels = NULL) +
+  labs(x = "Standardized fixed effect", y = NULL) +
+  coord_cartesian(clip = "off") +
+  theme_paper(12) +
+  theme(
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    legend.position = "right",
+    legend.text = element_text(size = 9)
+  )
+
+ggsave(
+  filename = file.path(repo_root, "outputs", "figures", "figure_6", "lmm_fixed_effects.pdf"),
+  plot = lmm_fixed_effect_plot,
+  width = 6.05,
+  height = 3,
+  units = "in",
+  dpi = 300
+)
+
 writeLines(
   paste0(head(lmm_eval, 10)$pathway, ".csv"),
   file.path(repo_root, "data", "raw", "figure_6", "candidate_pathways.csv")

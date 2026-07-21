@@ -6,14 +6,17 @@
 2. Optional: `python figure_6/00_prepare_data/02_compute_patch_ftrs_mri.py`
 3. `Rscript figure_6/00_prepare_data/03_prepare_train_dta.R`
 4. `Rscript figure_6/00_prepare_data/04_reactome_ssgsea_response.R`
-5. Optional screening plots: `Rscript figure_6/00_prepare_data/05_plot_lmm.R`
-6. `bash figure_6/00_prepare_data/06_save_candidate_pathways.sh`
-7. `bash figure_6/01_train_models/02_run_nested_lopo_regression_01.sh RESPONSE.csv`
-8. Optional patched-feature model: `bash figure_6/01_train_models/02_run_nested_lopo_regression_02.sh RESPONSE.csv`
-9. `Rscript figure_6/01_train_models/06_plot_nrmse.r` and, when both model runs are available, `Rscript figure_6/01_train_models/03_plot_nrmse_patched.R`
-10. `Rscript figure_6/02_external_data/01_survival_analysis/01_reactome_survival_analysis.R` (or run `02_run_cgga_survival.R` and `03_run_tcga_survival.R` separately)
+5. `Rscript figure_6/00_prepare_data/05_eval_lmm.R`
+6. Optional screening plots: `Rscript figure_6/00_prepare_data/06_plot_lmm.R`
+7. `bash figure_6/00_prepare_data/07_save_candidate_pathways.sh`
+8. `bash figure_6/01_train_models/02_run_nested_lopo_regression_01.sh RESPONSE.csv`
+9. Optional patched-feature model: `bash figure_6/01_train_models/02_run_nested_lopo_regression_02.sh RESPONSE.csv`
+10. `Rscript figure_6/01_train_models/06_plot_nrmse.r` and, when both model runs are available, `Rscript figure_6/01_train_models/03_plot_nrmse_patched.R`
+11. `Rscript figure_6/02_external_data/01_survival_analysis/01_reactome_survival_analysis.R` (or run `02_run_cgga_survival.R` and `03_run_tcga_survival.R` separately)
 
 The preparation scripts read MRI data from `data/raw/mri`, clinical data from `data/raw/clinical`, and the Figure 3 DESeq2 object from `outputs/results/figure_3/dds.rds`. They write feature, training, and pathway-response tables to `data/intermediate/figure_6`, and figures to `outputs/figures/figure_6`. The candidate-pathway filename list is `data/raw/figure_6/candidate_pathways.csv`.
+
+`05_eval_lmm.R` writes standardized stiffness and viscosity fixed-effect estimates and standard errors to `data/intermediate/figure_6/pathway_lmm_summary.csv`. `06_plot_lmm.R` writes the top-ten marginal-R² plot (`lmm_plot.pdf`) and its matched fixed-effect plot (`lmm_fixed_effects.pdf`), both 6.05 × 3 inches, to `outputs/figures/figure_6`.
 
 `01_train_models/` reads the training table, parameter files, and candidate response files from `data/intermediate/figure_6`. Nested-LOPO model results are written to `data/intermediate/figure_6/train_models`; nRMSE figures are written to `outputs/figures/figure_6`.
 
