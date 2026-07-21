@@ -18,6 +18,39 @@ This repository contains public analysis inputs and figure-generation scripts fo
 - `push_to_crc.sh`: syncs local `data/` to CRC.
 - `pull_from_crc.sh`: syncs CRC `data/` back to local.
 
+## Reproducible Environment
+
+The Conda environment and R packages are recorded separately. `environment.yml` records the Conda packages, Python dependencies, R itself, and system libraries. `renv.lock` records the R package versions installed through CRAN or Bioconductor.
+
+To recreate the environment:
+
+```bash
+conda env create -f environment.yml
+conda activate mre-omics
+R -e 'renv::restore()'
+```
+
+To update the environment files after installing or changing dependencies:
+
+```bash
+conda activate mre-omics
+conda env export --no-builds > environment.yml
+R
+```
+
+```r
+renv::snapshot()
+q()
+```
+
+## Makefile workflow
+
+Run `make` or `make all` from the repository root to run the figure workflows sequentially. Each workflow prints a start and success message; a missing cached input or a failed script stops the build.
+
+Individual figure workflows can be run with `make figure_1`, `make figure_2`, and so on. Set `R` or `PYTHON` to override the `Rscript` or `python3` executable, for example `make R=/path/to/Rscript`. Figure 1 runs through the `mre-omics` Conda environment by default; override it with `make FIGURE1_CONDA_ENV=environment-name`.
+
+The Makefile intentionally does not run CRC sync scripts, survival-cache preparation, LOPO model training, or raw GBM CARE/HPC workflows. Downstream analyses that consume existing caches are included, including the approved cached GBM CARE fraction/malignant-expression/Nomura workflows and Figure 6 survival/nRMSE plotting workflows. No output or stamp files are tracked, so `make all` reruns the allowed workflow each time.
+
 ## Figure 1 Axial Slice Script
 
 `figure_1/01_plot_axial_slices.py` resolves MRI files from relative paths under `data/raw/mri` and plots `Segmentation.nii.gz`, `HTS.nii.gz`, and `MRE_abnormality` over `healthy_mask.nii.gz`. Run it from the repository root so paths such as `data/raw/mri/A/Segmentation.nii.gz` resolve correctly.
@@ -68,7 +101,7 @@ It runs the legacy DESeq2 contrasts for IDHwt, IDHmut, one-vs-all, pairwise, col
 
 ## Figure 3 GBM CARE HPC Scripts
 
-`figure_3/gbm_care/` contains cluster-oriented GBM CARE single-cell and BayesPrism scripts used for Figure 3. They are included for transparency but are not part of the standard local reproducible workflow.
+`figure_3/gbm_care/` contains cluster-oriented GBM CARE single-cell and BayesPrism scripts used for Figure 3. The raw-data preparation and BayesPrism/HPC workflows are included for transparency but are not part of the standard local reproducible workflow. The root Makefile permits only the cache-consuming downstream fraction, malignant-expression, and Nomura ssGSEA scripts.
 
 Large GBM CARE single-cell inputs are expected under `data/raw/external/gbm_care_reference/` and `data/raw/external/idh_mut_gbm_care/` and may be absent from the public repository. Cached HPC-derived intermediates are kept under `data/intermediate/figure_3/gbm_care/IDH-WT/` and `data/intermediate/figure_3/gbm_care/IDH-Mut/` so downstream Figure 3 GBM CARE scripts can be rerun without repeating the HPC steps. Result tables are written to matching subdirectories under `outputs/results/figure_3/gbm_care/`, and figures are written to matching subdirectories under `outputs/figures/figure_3/gbm_care/`.
 

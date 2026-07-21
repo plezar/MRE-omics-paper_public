@@ -12,7 +12,7 @@ if not (REPO_ROOT / "src").exists():
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.mre import classify_mre_abnormality, normalize_by_mask
+from src.mri import classify_mre_abnormality, normalize_by_mask
 
 MRI_DATA_DIR = REPO_ROOT / "data/raw/mri"
 OUTPUT_PATH = REPO_ROOT / "data/intermediate/figure_1/normalized_voxels_tumor.parquet"

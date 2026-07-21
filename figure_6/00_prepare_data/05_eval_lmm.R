@@ -21,7 +21,7 @@ script_dir <- dirname(script_path)
 repo_root <- normalizePath(file.path(script_dir, "..", ".."), mustWork = TRUE)
 data_dir <- file.path(repo_root, "data", "intermediate", "figure_6")
 train_data_path <- file.path(data_dir, "teacher_model_train_data.csv")
-response_dir <- file.path(repo_root, "outputs", "results", "figure_6", "response")
+response_dir <- file.path(data_dir, "response")
 output_path <- file.path(data_dir, "pathway_lmm_summary.csv")
 
 if (!file.exists(train_data_path)) {

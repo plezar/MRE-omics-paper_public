@@ -15,6 +15,8 @@ if (length(file_arg) > 0) {
 }
 repo_root <- normalizePath(file.path(dirname(script_path), "..", ".."), mustWork = TRUE)
 source(file.path(repo_root, "src", "plotting.R"))
+figure_output_dir <- file.path(repo_root, "outputs", "figures", "figure_6")
+dir.create(figure_output_dir, recursive = TRUE, showWarnings = FALSE)
 
 # Plot of LMM R2 ========
 lmm_eval <- read.csv(
@@ -161,8 +163,6 @@ writeLines(
 
 #pathway_name <- "REACTOME_ELECTRIC_TRANSMISSION_ACROSS_GAP_JUNCTIONS"
 pathway_name <- "REACTOME_CDH11_HOMOTYPIC_AND_HETEROTYPIC_INTERACTIONS"
-figure_output_dir <- file.path(repo_root, "outputs", "figures", "figure_6")
-dir.create(figure_output_dir, recursive = TRUE, showWarnings = FALSE)
 heatmap_output <- file.path(figure_output_dir, paste0(pathway_name, "_signature_heatmap.pdf"))
 scatter_output <- file.path(figure_output_dir, paste0(pathway_name, "_lmm_scatter.pdf"))
 fa_adc_scatter_output <- file.path(figure_output_dir, paste0(pathway_name, "_fa_adc_lmm_scatter.pdf"))
@@ -187,7 +187,7 @@ sample_meta <- read.csv(
   distinct()
 
 score_df <- read.csv(
-  file.path(repo_root, "outputs", "results", "figure_6", "response", paste0(pathway_name, ".csv")),
+  file.path(repo_root, "data", "intermediate", "figure_6", "response", paste0(pathway_name, ".csv")),
   check.names = FALSE
 ) %>%
   left_join(sample_meta, by = "SampleCode") %>%
