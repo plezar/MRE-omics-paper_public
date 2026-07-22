@@ -155,7 +155,7 @@ ggsave(
 
 writeLines(
   paste0(head(lmm_eval, 10)$pathway, ".csv"),
-  file.path(repo_root, "data", "raw", "figure_6", "candidate_pathways.csv")
+  file.path(repo_root, "data", "intermediate", "figure_6", "candidate_pathways.csv")
 )
 
 
