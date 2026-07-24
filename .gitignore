@@ -1,4 +1,5 @@
 /data/
+/admin/
 /outputs/
 .DS_Store
 Rplots.pdf
