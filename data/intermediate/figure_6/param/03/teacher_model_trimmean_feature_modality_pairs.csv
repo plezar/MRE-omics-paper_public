@@ -1,0 +1,12 @@
+MRE_combined
+MRE_combined_anatomical
+MRE_combined_diffusion
+MRE_combined_anatomical_diffusion
+MRE_combined_anatomical_perfusion
+MRE_combined_anatomical_perfusion_diffusion
+anatomical
+diffusion
+perfusion
+anatomical_diffusion
+anatomical_perfusion
+anatomical_perfusion_diffusion

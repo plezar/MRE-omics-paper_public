@@ -79,7 +79,13 @@ meta_df <- read_csv(meta_path, show_col_types = FALSE) %>%
 
 train_df <- teacher_df %>%
   left_join(mre_df, by = c("PatientCode", "ROIs", "SampleCode")) %>%
-  left_join(meta_df, by = "PatientCode")
+  left_join(meta_df, by = "PatientCode") %>%
+  mutate(
+    stiff_elastic_score = (
+      (log(.data$Stiffness + 1) - log(2)) -
+        (log(.data$Viscosity + 1) - log(2))
+    ) / sqrt(2)
+  )
 
 dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
 write_csv(train_df, out_joined_path, na = "")

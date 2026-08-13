@@ -1,0 +1,12 @@
+feature,modality
+ADC_wmnorm_mean_trimmean3d,diffusion
+CBF_wmnorm_mean_trimmean3d,perfusion
+CBV_wmnorm_mean_trimmean3d,perfusion
+FA_wmnorm_mean_trimmean3d,diffusion
+Flair_wmnorm_mean_trimmean3d,anatomical
+K2_wmnorm_mean_trimmean3d,perfusion
+MTT_wmnorm_mean_trimmean3d,perfusion
+T1_wmnorm_mean_trimmean3d,anatomical
+T1c_wmnorm_mean_trimmean3d,anatomical
+T2_wmnorm_mean_trimmean3d,anatomical
+stiff_elastic_score,MRE_combined
