@@ -259,9 +259,33 @@ build_modality_features <- function(modality_df, modality_combinations_df) {
   known_modalities <- sort(unique(modality_df$modality))
 
   bind_rows(lapply(modality_combinations_df$combination, function(combination_name) {
-    modality_tokens <- strsplit(combination_name, "_", fixed = TRUE)[[1]]
-    modality_tokens <- trimws(modality_tokens)
-    modality_tokens <- modality_tokens[nzchar(modality_tokens)]
+    remaining_name <- trimws(combination_name)
+    modality_tokens <- character()
+    ordered_modalities <- known_modalities[order(nchar(known_modalities), decreasing = TRUE)]
+
+    while (nzchar(remaining_name)) {
+      matching_modalities <- ordered_modalities[
+        remaining_name %in% ordered_modalities |
+          startsWith(remaining_name, paste0(ordered_modalities, "_"))
+      ]
+
+      if (length(matching_modalities) == 0L) {
+        unknown_modality <- strsplit(remaining_name, "_", fixed = TRUE)[[1]][[1]]
+        stop(
+          "Unknown modality names in combination `",
+          combination_name,
+          "`: ",
+          unknown_modality
+        )
+      }
+
+      modality_token <- matching_modalities[[1]]
+      modality_tokens <- c(modality_tokens, modality_token)
+      remaining_name <- substring(remaining_name, nchar(modality_token) + 1L)
+      if (nzchar(remaining_name)) {
+        remaining_name <- substring(remaining_name, 2L)
+      }
+    }
 
     if (length(modality_tokens) == 0L) {
       stop("Invalid empty modality combination name: ", combination_name)
