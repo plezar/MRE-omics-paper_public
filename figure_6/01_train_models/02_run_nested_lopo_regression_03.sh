@@ -1,7 +1,7 @@
 #!/bin/bash
 #$ -M mzarodn2@nd.edu   # Email address for job notification
 #$ -m abe            # Send mail when job begins, ends and aborts
-#$ -pe smp 8      # Specify parallel environment and legal core size
+#$ -pe smp 24      # Specify parallel environment and legal core size
 #$ -q long           # Specify queue
 #$ -N lopo       # Specify job name
 #$ -cwd
@@ -14,7 +14,7 @@ cd "${SGE_O_WORKDIR:-$PWD}" || exit 1
 DATA_DIR="data/intermediate/figure_6"
 PARAM_DIR="data/intermediate/figure_6/param/03"
 RESPONSE_DIR="data/intermediate/figure_6/response/candidates"
-JOBS=7
+JOBS=23
 RESPONSE_CSV=${1:?Usage: $0 RESPONSE.csv}
 
 Rscript figure_6/01_train_models/01_run_nested_lopo_regression.R \
